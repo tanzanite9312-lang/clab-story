@@ -798,7 +798,7 @@ G.clab = {
       const finSup = () => { co.forEach((c,j)=>{ c.sup=sup[j]||c.need; c.match=c.sup===c.need; if(c.sup==="poc") c.poc=true; }); t=0; turn(); };
 
       const grow = (c,p,up,down) => { const ok=roll(p); c.v=Math.round(c.v*(ok?up:down)); return ok; };
-      const REQ=[{t:"\"공정 데이터를 분석해 불량을 줄일 <b>AI 소프트웨어</b>가 필요해요.\"",good:["b2b","deep"]},{t:"\"수입에 의존하던 <b>센서·부품을 국산화</b>하고 싶어요.\"",good:["sensor","esg"]},{t:"\"차세대 공정에 쓸 <b>신소재 후보</b>를 빨리 찾아야 해요.\"",good:["deep","sensor"]}];
+      const REQ=[{t:"\"공정 데이터를 분석해 불량을 줄일 <b>AI 소프트웨어</b>가 필요해요.\"",good:["b2b","deep"]},{t:"\"수입에 의존하던 <b>센서·부품을 국산화</b>하고 싶어요.\"",good:["sensor","esg"]},{t:"\"차세대 공정에 쓸 <b>신소재 후보</b>를 빨리 찾아야 해요.\"",good:["deep","sensor"]},{t:"\"임직원 건강과 사업장 <b>환경(ESG)</b>을 챙길 솔루션을 찾아요.\"",good:["health","esg"]}];
       const KEYN=["기술력","시장 반응","팀"];
       const TURNS = () => [
         {no:"CHAPTER 1",ch:"6개월 차",title:"사업부의 SOS",bg:"lab",kind:"req",
@@ -813,25 +813,25 @@ G.clab = {
           ask:{who:"seoyeon",mood:"serious",t:"마지막으로, 포트폴리오 전체 전략을 하나 골라요.",help:"시장 상황(📰)에 맞는 전략이 잘 통해요."}}
       ];
       const build = Tn => {
-        if(Tn.kind==="req"){ const R=shuffle(REQ)[0];
+        if(Tn.kind==="req"){ const R=shuffle(Math.random()<.7?REQ.filter(r=>r.good.some(g=>theme.fit.includes(g))):REQ)[0];
           return {...Tn,mk:mkCard(`사업부 요청: ${R.t}`,"회사 분야를 보고 골라 보세요"),
-            o:co.filter(c=>c.alive).map(c=>{ const g=R.good.includes(c.t), p=clamp((g?.8:.35)+(c.poc?.1:0),.1,.95); return {e:T(c.t).e,l:`${c.n} 연결`,sub:`${T(c.t).n}${c.poc?" · PoC 지원 중":""}`,run:()=>{ if(g) mkHit++; const ok=grow(c,p,2,.9); if(ok) poc++; return [ok, ok?`${c.n}이(가) 사업부 문제를 풀었어요! 사업부 성과 +1`:`${c.n}의 기술이 이번 요청엔 잘 맞지 않았어요`, g]; }}; })
-              .concat([{e:"🙅",l:"이번엔 연결하지 않기",sure:true,sub:"✅ 위험 없음 · 성과도 없음",run:()=>[true,"무리하지 않았어요. 사업부 성과는 없어요.",false]}])}; }
+            o:co.filter(c=>c.alive).map(c=>{ const g=R.good.includes(c.t), p=clamp((g?.8:.35)+(c.poc?.1:0),.1,.95); return {e:T(c.t).e,fav:g,l:`${c.n} 연결`,sub:`${T(c.t).n}${c.poc?" · PoC 지원 중":""}`,run:()=>{ if(g) mkHit++; const ok=grow(c,p,2,.9); if(ok){ poc++; c.poc=true; } return [ok, ok?`${c.n}이(가) 사업부 문제를 풀었어요! 사업부 성과 +1`:`${c.n}의 기술이 이번 요청엔 잘 맞지 않았어요`, g]; }}; })
+              .concat([{e:"🙅",fav:!co.some(c=>c.alive&&R.good.includes(c.t)),l:"이번엔 연결하지 않기",sure:true,sub:"✅ 위험 없음 · 성과도 없음",run:()=>{ const fav=!co.some(c=>c.alive&&R.good.includes(c.t)); if(fav) mkHit++; return [true,fav?"맞는 회사가 없을 땐 무리하지 않는 게 정답이에요. 사업부 성과는 없어요.":"무리하지 않았어요. 사업부 성과는 없어요.",fav]; }}])}; }
         if(Tn.kind==="follow"){ const key=Math.floor(Math.random()*3), alive=co.filter(c=>c.alive), mx=Math.max(...alive.map(c=>c.s[key]));
           return {...Tn,mk:mkCard(`요즘 투자자들은 <b>${KEYN[key]}</b>이(가) 좋은 회사를 찾아요.`,"회사 별점(기술·시장·팀)을 확인해 보세요"),
-            o:alive.map(c=>{ const fav=c.s[key]===mx, p=clamp(c.q+.15+(c.match?.15:0)+(fav?.25:0),.1,.95); return {e:T(c.t).e,l:`${c.n} (지금 ${won(c.v)})`,sub:`기술 ${stars(c.s[0])} · 시장 ${stars(c.s[1])} · 팀 ${stars(c.s[2])}${c.match?" · 💡":""}`,run:()=>{ if(fav) mkHit++; const ok=grow(c,p,2.4,.85); return [ok, ok?`${c.n}이(가) 후속 투자로 한 단계 올라섰어요!`:`${c.n}은(는) 투자 후에도 성장이 더뎠어요`, fav]; }}; })}; }
+            o:alive.map(c=>{ const fav=c.s[key]===mx, p=clamp(c.q+.15+(c.match?.15:0)+(fav?.25:0),.1,.95); return {e:T(c.t).e,fav,l:`${c.n} (지금 ${won(c.v)})`,sub:`기술 ${stars(c.s[0])} · 시장 ${stars(c.s[1])} · 팀 ${stars(c.s[2])}${c.match?" · 💡":""}`,run:()=>{ if(fav) mkHit++; const ok=grow(c,p,2.4,.85); return [ok, ok?`${c.n}이(가) 후속 투자로 한 단계 올라섰어요!`:`${c.n}은(는) 투자 후에도 성장이 더뎠어요`, fav]; }}; })}; }
         if(Tn.kind==="crisis"){ const c=co.filter(x=>x.alive).sort((x,y)=>x.v-y.v)[0];
           const M=shuffle([{t:"VC들이 <b>다시 투자를 시작</b>했대요.",f:1},{t:"투자 시장이 <b>꽁꽁 얼었어요.</b> 외부 돈은 당분간 없어요.",f:0},{t:"이 회사의 <b>핵심 인력이 이미 떠났대요.</b>",f:2}])[0];
           return {...Tn,pre:[{who:"seoyeon",mood:"worry",t:`담당자님… ${T(c.t).e} <b>${esc(c.n)}</b>의 잔고가 바닥났대요.`}],
             ask:{who:"seoyeon",mood:"worry",t:"어떻게 할까요?",help:"시장 상황(📰)을 보면 어느 쪽이 맞는지 보여요. 정리는 위험 없는 선택이에요."},mk:mkCard(M.t),
-            o:[{e:"💰",l:"추가 지원하기 (다른 회사 몫 조금 줄임)",sub:"우리 돈으로 살려요",run:()=>{ const fav=M.f===0; if(fav) mkHit++; co.filter(x=>x!==c&&x.alive).forEach(x=>x.v=Math.round(x.v*.95)); const ok=grow(c,clamp(c.q+.2+(fav?.3:0),.1,.95),1.6,.7); if(ok) win++; return [ok, ok?`${c.n}이(가) 다시 일어섰어요! 상생 +1`:"지원했지만 회복이 더뎌요",fav]; }},
-               {e:"🤝",l:"외부 VC에 연결해 주기",sub:"시장 분위기를 타요",run:()=>{ const fav=M.f===1; if(fav) mkHit++; const ok=grow(c,clamp(c.q+.05+(fav?.35:0),.1,.95),1.5,.6); return [ok, ok?"외부 투자 유치 성공!":"투자자들이 망설였어요",fav]; }},
-               {e:"✂️",l:"정리하고 다른 회사에 집중",sure:true,sub:"✅ 위험 없음",run:()=>{ const fav=M.f===2; if(fav) mkHit++; c.alive=false; c.v=0; co.filter(x=>x.alive).forEach(x=>x.v=Math.round(x.v*(fav?1.25:1.1))); return [true,`${c.n}은(는) 문을 닫았어요. 남은 회사에 힘을 실었어요.`,fav]; }}]}; }
+            o:[{e:"💰",fav:M.f===0,l:"추가 지원하기 (다른 회사 몫 조금 줄임)",sub:"우리 돈으로 살려요",run:()=>{ const fav=M.f===0; if(fav) mkHit++; co.filter(x=>x!==c&&x.alive).forEach(x=>x.v=Math.round(x.v*.95)); const ok=grow(c,clamp(c.q+.2+(fav?.3:0),.1,.95),1.6,.7); if(ok) win++; return [ok, ok?`${c.n}이(가) 다시 일어섰어요! 상생 +1`:"지원했지만 회복이 더뎌요",fav]; }},
+               {e:"🤝",fav:M.f===1,l:"외부 VC에 연결해 주기",sub:"시장 분위기를 타요",run:()=>{ const fav=M.f===1; if(fav) mkHit++; const ok=grow(c,clamp(c.q+.05+(fav?.35:0),.1,.95),1.5,.6); return [ok, ok?"외부 투자 유치 성공!":"투자자들이 망설였어요",fav]; }},
+               {e:"✂️",fav:M.f===2,l:"정리하고 다른 회사에 집중",sure:true,sub:"✅ 위험 없음",run:()=>{ const fav=M.f===2; if(fav) mkHit++; c.alive=false; c.v=0; co.filter(x=>x.alive).forEach(x=>x.v=Math.round(x.v*(fav?1.25:1.1))); return [true,`${c.n}은(는) 문을 닫았어요. 남은 회사에 힘을 실었어요.`,fav]; }}]}; }
         const M=shuffle([{t:"<b>CES에서 우리 분야가 화제</b>래요. 해외 바이어 문의가 와요.",f:0},{t:"정부가 <b>지역 균형 정책</b>을 크게 늘렸대요.",f:1},{t:"사업부가 <b>외부 협력 예산</b>을 늘렸대요.",f:2}])[0];
         return {...Tn,mk:mkCard(M.t),o:[
-          {e:"🌏",l:"CES·VivaTech로 해외 무대",sub:"CES 지원을 받은 회사에 유리",run:()=>{ const fav=M.f===0; if(fav) mkHit++; let n=0; co.filter(c=>c.alive).forEach(c=>{ if(grow(c,clamp(.4+(c.sup==="ces"?.25:0)+(fav?.3:0),.1,.95),1.8,.95)) n++; }); return [n>0, n?`${n}곳이 해외 계약을 따냈어요!`:"해외 반응이 아직 약했어요",fav]; }},
-          {e:"🗺️",l:"지역·사회 문제 해결에 집중",sure:true,sub:"✅ 위험 없음 · 상생 점수↑",run:()=>{ const fav=M.f===1; if(fav) mkHit++; win+=fav?3:2; co.filter(c=>c.alive).forEach(c=>c.v=Math.round(c.v*(fav?1.35:1.2))); return [true,`지역과 함께 크는 모습이 알려졌어요. 상생 +${fav?3:2}`,fav]; }},
-          {e:"🏭",l:"사업부와 공동 개발로 묶기",sub:"PoC를 한 회사에 유리",run:()=>{ const fav=M.f===2; if(fav) mkHit++; const ps=co.filter(c=>c.alive&&c.poc); if(!ps.length) return [false,"PoC를 한 회사가 없어 묶을 곳이 없었어요",fav]; let n=0; ps.forEach(c=>{ if(grow(c,clamp(.55+(fav?.3:0),.1,.95),1.7,.95)){ n++; poc++; } }); return [n>0, n?`${n}곳이 공동 개발에 들어갔어요! 사업부 성과 +${n}`:"조건이 맞지 않았어요",fav]; }}]};
+          {e:"🌏",fav:M.f===0,l:"CES·VivaTech로 해외 무대",sub:"CES 지원을 받은 회사에 유리",run:()=>{ const fav=M.f===0; if(fav) mkHit++; let n=0; co.filter(c=>c.alive).forEach(c=>{ if(grow(c,clamp(.4+(c.sup==="ces"?.25:0)+(fav?.3:0),.1,.95),1.8,.95)) n++; }); return [n>0, n?`${n}곳이 해외 계약을 따냈어요!`:"해외 반응이 아직 약했어요",fav]; }},
+          {e:"🗺️",fav:M.f===1,l:"지역·사회 문제 해결에 집중",sure:true,sub:"✅ 위험 없음 · 상생 점수↑",run:()=>{ const fav=M.f===1; if(fav) mkHit++; win+=fav?3:2; co.filter(c=>c.alive).forEach(c=>c.v=Math.round(c.v*(fav?1.35:1.2))); return [true,`지역과 함께 크는 모습이 알려졌어요. 상생 +${fav?3:2}`,fav]; }},
+          {e:"🏭",fav:M.f===2,l:"사업부와 공동 개발로 묶기",sub:"PoC를 한 회사에 유리",run:()=>{ const fav=M.f===2; if(fav) mkHit++; const ps=co.filter(c=>c.alive&&c.poc); if(!ps.length) return [false,"PoC를 한 회사가 없어 묶을 곳이 없었어요",fav]; let n=0; ps.forEach(c=>{ if(grow(c,clamp(.55+(fav?.3:0),.1,.95),1.7,.95)){ n++; poc++; } }); return [n>0, n?`${n}곳이 공동 개발에 들어갔어요! 사업부 성과 +${n}`:"조건이 맞지 않았어요",fav]; }}]};
       };
 
       const turn = () => {
@@ -842,7 +842,7 @@ G.clab = {
           H(Tn.ch);
           const board=`<div class="vn-port">${co.map(c=>`<span style="${c.alive?"":"opacity:.4;text-decoration:line-through"}">${T(c.t).e} ${esc(c.n)} <b>${won(c.v)}</b> <small>${self.SUPS.find(s=>s[0]===c.sup)[1]}${c.match?"💡":""}</small></span>`).join("")}</div>`;
           talk(Tn.pre.map(x=>({bg:Tn.bg,...x})), ()=>{
-            askT({bg:Tn.bg,...Tn.ask}, Tn.o.map(o=>({sure:!!o.sure,label:`${o.e} ${o.l}`,sub:o.sub||"",
+            askT({bg:Tn.bg,...Tn.ask}, Tn.o.map(o=>({sure:!!o.sure,fav:!!o.fav,label:`${o.e} ${o.l}`,sub:o.sub||"",
               go:()=>{ clearInterval(TM); const [ok,msg,fav]=o.run(); log.push({when:Tn.ch,l:o.l,ok,fav}); H(Tn.ch);
                 talk([{bg:Tn.bg,who:"seoyeon",mood:ok?"joy":"worry",big:ok?"🎉":"💦",t:`${ok?"좋은 결과예요!":"아쉬워요…"} ${esc(msg)}<br><small>${fav?"📈 시장이 원하던 선택이었어요!":"💡 시장 상황을 다시 한번 떠올려 보세요."} · 포트폴리오 ${won(pv())}</small>`}], ()=>{ t++; turn(); }); }})), Tn.mk);
             $("#vun",el).insertAdjacentHTML("beforeend",board);
@@ -852,7 +852,7 @@ G.clab = {
 
       const ending = () => {
         const total=pv(), fitN=co.filter(c=>c.fit).length, local=co.filter(c=>/\(/.test(c.n)).length, alive=co.filter(c=>c.alive).length, matchN=co.filter(c=>c.match).length, n=log.length;
-        const sGrow=Math.round(clamp(35*Math.log10(total/60),0,35)), sPoc=Math.min(25,Math.round(poc*8.5)), sCo=Math.min(12,alive*4)+Math.min(8,(win+local)*2), sFit=Math.round(Math.min(8,fitN*8/3)+Math.min(6,matchN*2)+Math.min(6,mkHit*1.5));
+        const pocA=co.filter(c=>c.alive&&c.poc).length, sGrow=Math.round(clamp(35*Math.log10(total/60)/Math.log10(4),0,35)), sPoc=Math.min(25,Math.round(poc*10+pocA*3)), sCo=Math.min(12,alive*4)+Math.min(8,(win+local)*2), sFit=Math.round(Math.min(8,fitN*8/3)+Math.min(6,matchN*2)+Math.min(6,mkHit*1.5));
         const sc=sGrow+sPoc+sCo+sFit, gr=grade(sc), id=Date.now()+"";
         const eid=sc>=80?"s1":sc>=60?"s2":"s3", E=self.ENDS[eid];
         const list=[...store.get("clab.v3S",[]),{id,team,v:total,poc,win,sc}]; store.set("clab.v3S",list);
@@ -869,7 +869,7 @@ G.clab = {
               <div class="row"><div><p class="muted" style="margin:0">포트폴리오</p><div class="huge" style="font-size:26px">${won(total)}</div></div><div><p class="muted" style="margin:0">사업부 성과</p><div class="huge" style="font-size:26px">${poc}</div></div><div><p class="muted" style="margin:0">상생</p><div class="huge" style="font-size:26px">${win}</div></div></div>
               <p style="margin:10px 0 0;font-size:20px"><b>${gr[0]} · ${sc}점 · 오늘 ${rank}위</b></p></div>
             <div class="card"><h3>🏅 담당자 종합 평가 <span class="pill" style="background:${gr[1]};color:#fff;border:0">${gr[0]} · ${sc}/100</span></h3>
-              ${scoreRows([["📈 포트폴리오 성장",sGrow,35,`처음 60억(20억×3곳) → ${won(total)}`],["🏭 사업부 기여",sPoc,25,`사업부와 성공한 PoC·공동개발 ${poc}건 (건당 8.5점)`],["🤝 상생·생존",sCo,20,`살아남은 회사 ${alive}곳×4 + (지역 회사 ${local} + 상생 활동 ${win})×2`],["🎯 전략·시장 읽기",sFit,20,`전략 적합 ${fitN}곳 · 딱 필요한 지원 ${matchN}곳 · 시장이 원한 선택 ${mkHit}/${n}번`]],"#1f4fd8")}
+              ${scoreRows([["📈 포트폴리오 성장",sGrow,35,`처음 60억 → ${won(total)} (240억이면 만점)`],["🏭 사업부 기여",sPoc,25,`성공한 PoC·공동개발 ${poc}건×10 + PoC 이어가는 회사 ${pocA}곳×3`],["🤝 상생·생존",sCo,20,`살아남은 회사 ${alive}곳×4 + (지역 회사 ${local} + 상생 활동 ${win})×2`],["🎯 전략·시장 읽기",sFit,20,`전략 적합 ${fitN}곳 · 딱 필요한 지원 ${matchN}곳 · 시장이 원한 선택 ${mkHit}/${n}번`]],"#1f4fd8")}
               <p class="muted" style="font-size:12.5px;margin:8px 0 0">S 85+ · A 70+ · B 55+ · C 40+ · D · 교육용 계산</p></div>
             <div class="card"><h3>📊 우리가 키운 회사</h3>${co.map(c=>{ const s=self.STAGE(c.v); return `<p style="margin:6px 0;${c.alive?"":"opacity:.5"}">${T(c.t).e} <b>${esc(c.n)}</b> · ${c.alive?`${s[0]} ${s[1]} (${won(c.v)})`:"폐업"}<br><small class="muted">지원: ${self.SUPS.find(x=>x[0]===c.sup)[2]}${c.match?" 💡 딱 필요한 지원":""}${c.poc?" · PoC":""}</small></p>`; }).join("")}</div>
             ${rankCard("s",id)}
