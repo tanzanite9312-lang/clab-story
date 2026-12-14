@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1d2330">
-<title>C-Lab STORY · C-Lab 인생게임</title>
+<title>GAME 1 · C-Lab STORY · C-Lab 인생게임</title>
 
 <style>
   :root{--bg:#f4f5f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--line:#e3e6eb;--c:#1f4fd8;--r:16px}
@@ -335,7 +335,7 @@ document.addEventListener("click", e=>{
 const G = {};
 
 G.clab = {
-  name:"C-Lab", emoji:"🚀", color:"#c2255c", sub:"C-Lab STORY · 시장을 읽고 고르는 3년 전략 시뮬레이션",
+  name:"C-Lab", emoji:"🚀", color:"#c2255c", sub:"GAME 1 · C-Lab STORY · 시장을 읽고 고르는 3년 전략 시뮬레이션",
   TEAMS:["N","M","L","K","J","I","Q","P"],
   stat(){ return `창업가 ${store.get("clab.v3C",[]).length}명 · 삼성 ${store.get("clab.v3S",[]).length}명 플레이`; },
 
@@ -536,7 +536,7 @@ G.clab = {
       const c1=[...store.get("clab.v3C",[])].sort((x,y)=>y.sc-x.sc||y.v-x.v)[0], s1=[...store.get("clab.v3S",[])].sort((x,y)=>y.sc-x.sc)[0];
       const king=(lab,r,txt)=>`<div class="vn-king"><span>👑 ${lab}</span>${r?`<b>${txt}</b><em style="background:${grade(r.sc)[1]}">${grade(r.sc)[0]} ${r.sc}점</em>`:`<i>아직 없어요 · 첫 1등에 도전!</i>`}</div>`;
       el.innerHTML = `<div class="vn"><div class="vn-title" style="background:${self.BG.title[0]}">
-          <div class="vn-tsub">Samsung C-Lab Simulation</div><div class="vn-tmain">C-Lab STORY</div><div class="vn-ttag">~ 3년의 약속 ~</div>
+          <div class="vn-tsub">GAME 1 · Samsung C-Lab Simulation</div><div class="vn-tmain">C-Lab STORY</div><div class="vn-ttag">~ 3년의 약속 ~</div>
           <div class="vn-tchars"><div>${chara("harin","smile")}</div><div>${chara("seoyeon","smile")}</div></div>
           <button class="vn-tbtn" id="new">▶ 새 게임 시작</button>
           <div class="vn-tsmall"><button id="rk">🏆 랭킹</button><button id="gl">📖 용어</button><button id="ab">💡 C-Lab이란?</button></div>
