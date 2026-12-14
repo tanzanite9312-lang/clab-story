@@ -236,6 +236,20 @@
 
   /* C-Lab STORY v2 */
   .vn-timer{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:700;color:#1d2330}
+  .vn-timer{flex-wrap:wrap}
+  .vn-ttip{flex-basis:100%;font-size:12.5px;font-weight:600;color:#667085;margin-top:-3px}
+  .how-ex{border:2px dashed #d0d5dd;border-radius:14px;padding:10px;margin:8px 0;background:#fafbfc}
+  .how-lab{font-size:12px;font-weight:800;color:#667085;margin-bottom:6px;letter-spacing:.5px}
+  .how-ch{border:2px solid #e4e7ec;background:#fff;border-left:8px solid #d0d5dd;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px}
+  .how-ch small{display:block;font-size:12.5px;color:#475467}
+  .how-ch.ok{border-color:#12b76a;border-left-color:#12b76a;background:#ecfdf3}
+  .how-ch em{display:inline-block;font-style:normal;font-size:12px;font-weight:800;color:#027a48;margin-top:3px}
+  .how-res{margin:6px 0 0;font-size:14px;font-weight:700;color:#027a48}
+  .how-flow{font-size:14px;line-height:1.55;margin:0 0 4px}
+  .how-steps{margin:8px 0;padding-left:20px;font-size:14.5px;line-height:1.55}
+  .how-why{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid #eaecf0;border-radius:12px;padding:10px 12px;margin:8px 0}
+  .how-why>span{font-size:26px;line-height:1.2}
+  .how-why b{display:block;font-size:15px}.how-why small{font-size:13.5px;color:#475467;line-height:1.5}
   .vn-timer .tb{flex:1;height:10px;background:#eef0f3;border-radius:99px;overflow:hidden}
   .vn-timer .tb i{display:block;height:100%;background:linear-gradient(90deg,#12b76a,#f79009);border-radius:99px;transition:width .25s linear}
   .vn-timer.hot{color:#d92d20}
@@ -456,10 +470,10 @@ G.clab = {
 
     /* ---------- 비주얼노벨 엔진 ---------- */
     let hud=null; /* {ch,v,stats} */
-    let TM=null, lastPT="";
+    let TM=null, lastPT="", tmTip="";
     const SEC=40;
     const until = s => Date.now()+s*1000;
-    const timerHTML = () => `<div class="vn-timer"><span>⏱ <b id="tsec">${SEC}</b>초</span><div class="tb"><i id="tbar"></i></div></div>`;
+    const timerHTML = () => `<div class="vn-timer"><span>⏱ <b id="tsec">${SEC}</b>초</span><div class="tb"><i id="tbar"></i></div>${tmTip?`<small class="vn-ttip">${tmTip}</small>`:""}</div>`;
     const runTimer = (deadline, onEnd) => {
       clearInterval(TM);
       const tick = () => { const bb=$("#tbar",el), s=$("#tsec",el); if(!bb||!s){ clearInterval(TM); return; }
@@ -572,6 +586,42 @@ G.clab = {
         <button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
     };
 
+    /* 시작 전 안내 2장: ① 진행 예시 ② 왜 40초? (r = c 창업가 / s 삼성) */
+    const howTo = (r, next) => {
+      hud=null; clearInterval(TM);
+      const F=r==="c", who=F?"harin":"seoyeon", bg=F?"dawn":"samsung";
+      const ex=F?{mk:"경쟁사가 비슷한 앱을 <b>다음 달 출시</b>한대요.",a:["🚀 지금 바로 출시하기","고객을 먼저 잡아요"],b:["🧪 6개월 더 다듬기","완성도를 높여요"],res:"→ 📈 시장이 원하던 선택! 성공할 가능성이 커지고 기업가치 보너스"}
+                :{mk:"사업부 요청: 공정 데이터를 분석할 <b>AI 소프트웨어</b>가 필요해요.",a:["🧠 AI 소프트웨어 회사 연결","요청과 분야가 맞아요"],b:["♻️ 친환경 소재 회사 연결","분야가 달라요"],res:"→ 📈 시장이 원하던 선택! 사업부 문제를 풀면 사업부 성과 +1"};
+      const flow=F?"1억 나누기 → 사업 분야 → C-Lab 지원 → 6개월 → 1년 데모데이 → 2년 위기 → 3년 최종"
+                  :"후보 6곳 중 3곳 선발 → 회사별 지원 → 사업부 SOS → 데모데이 → 위기 → 졸업 전략";
+      const pts=F?"성장 40 + 실행력 25 + 시장 읽기 20 + 상생 15":"성장 35 + 사업부 기여 25 + 상생·생존 20 + 전략·시장 읽기 20";
+      const why=F?[["💸","남은 돈이 곧 남은 시간","고민하는 동안에도 월급·임대료로 통장 잔고는 줄어요. 스타트업에겐 시간이 곧 돈이에요."],
+                   ["🏃","기회의 창은 짧아요","좋은 기회는 경쟁사도 봐요. 먼저 움직인 팀이 고객과 투자자를 가져가요."],
+                   ["🔁","빨리 해 보고, 틀리면 고치기","완벽한 답을 기다리기보다 빠르게 실행하고 배우는 게(피벗) 스타트업의 방식이에요."]]
+                 :[["⏳","스타트업은 기다리며 잔고를 써요","우리가 한 달 고민하면 스타트업은 그만큼 버텨야 해요. 대기업의 속도가 스타트업에겐 생존 문제예요."],
+                   ["🏭","사업부 일정은 정해져 있어요","기술검증(PoC)은 제품 개발 일정에 맞춰야 의미가 있어요. 늦으면 다음 제품으로 밀려요."],
+                   ["🤝","좋은 회사는 다른 곳도 찾아요","유망한 스타트업에겐 다른 기업·투자자도 찾아와요. 결정이 늦으면 협력 기회를 놓쳐요."]];
+      const btns=(nx)=>`<div class="row" style="margin-top:6px"><button class="big ghost" id="hs">건너뛰기</button><button class="big" id="hn">${nx}</button></div>`;
+      const one = () => panel({bg,who,mood:"smile",t:F?"대표님, 시작 전에 30초만요! 이렇게 진행돼요.":"담당자님, 시작 전에 30초만요! 이렇게 진행돼요."},
+        `<p class="how-flow"><b>🗺️ 흐름</b> ${flow}</p>
+         <div class="how-ex"><div class="how-lab">👀 예시 화면</div>
+           <div class="vn-timer"><span>⏱ <b>32</b>초</span><div class="tb"><i style="width:80%"></i></div></div>
+           ${mkCard(ex.mk)}
+           <div class="how-ch ok"><b>${ex.a[0]}</b><small>${ex.a[1]}</small><em>✅ 시장 상황에 맞는 선택</em></div>
+           <div class="how-ch"><b>${ex.b[0]}</b><small>${ex.b[1]}</small></div>
+           <p class="how-res">${ex.res}</p></div>
+         <ol class="how-steps"><li><b>📰 시장 읽기</b> 매번 바뀌는 시장 상황 속에 정답 힌트가 있어요</li>
+           <li><b>⏱ 40초 안에 고르기</b> 시간이 다 되면 가장 안전한 선택으로 넘어가요</li>
+           <li><b>🏅 100점 평가</b> ${pts}</li></ol>${btns("다음 →")}`,
+        ()=>{ $("#hn",el).onclick=two; $("#hs",el).onclick=next; });
+      const two = () => panel({bg,who,mood:"serious",t:F?"왜 40초냐고요? 스타트업에겐 시간이 곧 돈이거든요.":"왜 40초일까요? 우리의 속도가 스타트업에겐 생존이거든요."},
+        `${why.map(w=>`<div class="how-why"><span>${w[0]}</span><div><b>${w[1]}</b><small>${w[2]}</small></div></div>`).join("")}
+         <p class="muted" style="margin:6px 0 0;font-size:13.5px">그래서 이 게임은 선택마다 <b>40초</b>. 완벽한 답보다 <b>시장을 읽고 빠르게</b> 고르는 게 중요해요.</p>
+         <button class="big" id="hn" style="margin-top:10px">알겠어요, 시작! ▶</button><button class="vn-skip" id="hs" style="display:none"></button>`,
+        ()=>{ $("#hn",el).onclick=next; $("#hs",el).onclick=next; });
+      one();
+    };
+
     const pickRole = () => {
       hud=null;
       frame({bg:"title",sys:"누구와 함께할까요?"});
@@ -579,7 +629,7 @@ G.clab = {
       $(".vn-stage",el).innerHTML=`<div class="vn-pick"><button id="rc"><div class="pk-c">${chara("harin","joy")}</div><b>🧑‍💼 스타트업 창업가</b><small>공동창업자 하린과 회사를 세워요</small></button><button id="rs"><div class="pk-c">${chara("seoyeon","smile")}</div><b>🏢 삼성 C-Lab 담당자</b><small>선배 매니저 서연과 스타트업을 키워요</small></button></div>`;
       typeText("창업가가 되어 회사를 키울까요, 삼성 담당자가 되어 스타트업을 뽑고 도울까요? 위에서 골라 주세요.");
       $("#vun",el).innerHTML=`<div class="vn-ctl"><button class="vn-skip" id="bk">← 타이틀로</button></div>`;
-      $("#rc",el).onclick=founder; $("#rs",el).onclick=samsung; $("#bk",el).onclick=menu;
+      $("#rc",el).onclick=()=>howTo("c",founder); $("#rs",el).onclick=()=>howTo("s",samsung); $("#bk",el).onclick=menu;
     };
 
     /* =====================================================
@@ -589,6 +639,7 @@ G.clab = {
       const keys=self.ST.map(x=>x[0]);
       const S={}; keys.forEach(k=>S[k]=0);
       let type=null, name="", v=30, clab=false, poc=false, log=[], t=0, mkHit=0, aDL=null, nDL=null;
+      tmTip="💸 고민하는 동안에도 통장 잔고는 줄어요";
       const used=()=>keys.reduce((a,k)=>a+S[k],0);
       const H = ch => { hud={ch,val:won(v),stats:S}; };
 
@@ -762,7 +813,7 @@ G.clab = {
        🏢 삼성 담당자 루트
        ===================================================== */
     const samsung = () => {
-      const theme=shuffle(self.THEMES)[0];
+      const theme=shuffle(self.THEMES)[0]; tmTip="⏳ 스타트업은 우리 결정을 기다리며 잔고를 쓰고 있어요";
       let pick=[], sup={}, co=[], log=[], poc=0, win=0, t=0, mkHit=0, DL1=null, DL2=null;
       const autoPick = () => { const r=self.CANDS.map((c,i)=>({i,s:(theme.fit.includes(c.t)?10:0)+c.s[0]+c.s[1]+c.s[2]})).sort((x,y)=>y.s-x.s); pick=r.slice(0,3).map(x=>x.i); };
       const startCo = () => { co=pick.map(i=>{ const c=self.CANDS[i]; return {...c,i,q:.4+Math.random()*.3+(c.s[0]+c.s[1]+c.s[2])*.02,v:20,alive:true,fit:theme.fit.includes(c.t)}; }); };
