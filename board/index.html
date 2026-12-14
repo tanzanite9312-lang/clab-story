@@ -4,48 +4,48 @@
 <title>C-Lab 챌린지 · 팀 점수판</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0d1730;color:#eef3ff;font-family:system-ui,'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
-:root{--g1:#e0457b;--g2:#4c7dff;--gold:#ffc94a;--line:#22335c;--card:#14224a;--muted:#93a3c8}
+html,body{margin:0;height:100%;background:#eef3fb;color:#14254a;font-family:system-ui,'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
+:root{--g1:#d6336c;--g2:#1f5ad8;--gold:#c98a00;--line:#d6e0f2;--card:#ffffff;--muted:#5b6a8a}
 body.view{overflow:hidden}
 /* ---------- 점수판 (대형 화면) ---------- */
 .wrap{display:grid;grid-template-rows:auto 1fr;height:100vh;padding:2.4vh 2.4vw;gap:2vh}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:2vw}
-header h1{margin:0;font-size:4.6vh;letter-spacing:-.5px;line-height:1.1}
+header{border-bottom:4px solid #14254a;padding-bottom:1.4vh}header h1{margin:0;font-size:4.6vh;letter-spacing:-.5px;line-height:1.1}
 header h1 span{color:var(--gold)}
 header p{margin:.6vh 0 0;color:var(--muted);font-size:1.9vh}
 .live{display:flex;align-items:center;gap:.8vw;font-size:1.8vh;color:var(--muted);white-space:nowrap;margin-top:3vh}
 .dot{width:1.4vh;height:1.4vh;border-radius:50%;background:#2fd47a;animation:pulse 2s infinite}
-.live.off .dot{background:#ff6b5b;animation:none}.live.off b{color:#ff9b8f}
+.live.off .dot{background:#e5484d;animation:none}.live.off b{color:#c62828}
 @keyframes pulse{0%{box-shadow:0 0 0 0 #2fd47a88}70%{box-shadow:0 0 0 1.2vh #2fd47a00}100%{box-shadow:0 0 0 0 #2fd47a00}}
 main{display:grid;grid-template-columns:1fr 25vw;gap:2vw;min-height:0}
 .board{display:flex;flex-direction:column;min-height:0}
 .thead{display:grid;grid-template-columns:7vh 9vh 1fr 1fr 1.6fr;gap:1.2vw;padding:0 1.6vw 1vh;color:var(--muted);font-size:1.7vh;font-weight:700;letter-spacing:.5px}
 .thead .g1{color:var(--g1)}.thead .g2{color:var(--g2)}
 .rows{position:relative;flex:1;min-height:0}
-.row{position:absolute;left:0;right:0;height:calc(12.5% - .9vh);display:grid;grid-template-columns:7vh 9vh 1fr 1fr 1.6fr;gap:1.2vw;align-items:center;padding:0 1.6vw;background:var(--card);border-radius:1.6vh;border:1px solid var(--line);transition:top .9s cubic-bezier(.2,.8,.2,1),background .4s}
-.row.wait{opacity:.45}
-.row.r1{background:linear-gradient(90deg,#3a2c08,#14224a 55%);border-color:#7a5d12}
+.row{position:absolute;left:0;right:0;height:calc(12.5% - .9vh);display:grid;grid-template-columns:7vh 9vh 1fr 1fr 1.6fr;gap:1.2vw;align-items:center;padding:0 1.6vw;background:var(--card);border-radius:1.6vh;border:1px solid var(--line);box-shadow:0 .3vh 1vh #14254a12;transition:top .9s cubic-bezier(.2,.8,.2,1),background .4s}
+.row.wait{opacity:.5;box-shadow:none;background:#f6f8fc}
+.row.r1{background:linear-gradient(90deg,#ffefb8,#fff 60%);border:2px solid #e9b949}
 .row.flash{animation:flash 2.2s}
-@keyframes flash{0%,40%{background:#2b4a9c;border-color:#7fa2ff}100%{}}
+@keyframes flash{0%,40%{background:#dce8ff;border-color:#1f5ad8}100%{}}
 .rank{font-size:4vh;font-weight:900;text-align:center;color:var(--muted)}
-.r1 .rank{color:var(--gold)}.r2 .rank{color:#d7dfef}.r3 .rank{color:#e3a06a}
-.team{font-size:5vh;font-weight:900;text-align:center;background:#0d1730;border-radius:1.2vh;line-height:1.5}
+.r1 .rank{color:var(--gold)}.r2 .rank{color:#7c8aa5}.r3 .rank{color:#b5652b}
+.team{font-size:5vh;font-weight:900;text-align:center;background:#14254a;color:#fff;border-radius:1.2vh;line-height:1.5}
 .sc{font-size:4.2vh;font-weight:800;font-variant-numeric:tabular-nums}
 .sc small{font-size:1.6vh;color:var(--muted);font-weight:600;margin-left:.5vw}
-.sc.none{color:#4b5b82;font-weight:600}
-.g1c{color:#ff9cbd}.g2c{color:#a9c1ff}
+.sc.none{color:#b3bdd2;font-weight:600}
+.g1c{color:var(--g1)}.g2c{color:var(--g2)}
 .tot{display:flex;align-items:center;gap:1.2vw}
 .tot b{font-size:5.4vh;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;width:6vw}
-.tot b small{font-size:2.2vh;color:#5d6d94;font-weight:600}
-.bar{flex:1;height:2.2vh;background:#0d1730;border-radius:9px;overflow:hidden;display:flex}
+.tot b small{font-size:2.2vh;color:#8794ad;font-weight:600}
+.bar{flex:1;height:2.2vh;background:#e6ecf6;border-radius:9px;overflow:hidden;display:flex}
 .bar i{display:block;height:100%;transition:width .9s}
 .bar .a{background:var(--g1)}.bar .b{background:var(--g2)}
 aside{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 .qrs{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
-.qrs figure{margin:0;background:#fff;border-radius:1.4vh;padding:1vh;text-align:center;color:#17274a}
+.qrs figure{margin:0;background:#fff;border:1px solid var(--line);box-shadow:0 .3vh 1vh #14254a12;border-radius:1.4vh;padding:1vh;text-align:center;color:#17274a}
 .qrs img{width:100%;display:block;border-radius:.6vh}
 .qrs figcaption{font-size:1.5vh;font-weight:800;margin-top:.4vh}
-.feed{background:var(--card);border:1px solid var(--line);border-radius:1.6vh;padding:1.6vh 1.2vw;flex:1;min-height:0;overflow:hidden}
+.feed{background:var(--card);border:1px solid var(--line);box-shadow:0 .3vh 1vh #14254a12;border-radius:1.6vh;padding:1.6vh 1.2vw;flex:1;min-height:0;overflow:hidden}
 .feed h2{margin:0 0 1vh;font-size:2.1vh}
 .feed p{margin:0;padding:.9vh 0;border-top:1px solid var(--line);font-size:1.9vh;display:flex;justify-content:space-between;gap:.6vw}
 .feed p:first-of-type{border-top:0}
@@ -56,7 +56,7 @@ aside{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 .rule{font-size:1.5vh;color:var(--muted);line-height:1.5}
 .tools{position:fixed;right:1vw;top:.6vh;display:flex;gap:.6vw;opacity:.25;transition:opacity .2s}
 .tools:hover{opacity:1}
-.tools button{background:#22335c;color:#fff;border:0;border-radius:1vh;font-size:1.8vh;padding:.8vh 1vw;cursor:pointer}
+.tools button{background:#14254a;color:#fff;border:0;border-radius:1vh;font-size:1.8vh;padding:.8vh 1vw;cursor:pointer}
 /* ---------- 입력 창 (운영자 노트북) ---------- */
 #con{display:none;max-width:1100px;margin:0 auto;padding:18px 20px 40px;color:#17274a}
 body.input{background:#e9eef8}body.input .wrap,body.input .tools{display:none}body.input #con{display:block}
@@ -102,7 +102,7 @@ details{margin-top:14px}details input{font:inherit;padding:8px 10px;border:1px s
     <aside>
       <div class="qrs"><figure><img src="qr1.png" alt="GAME 1 QR"><figcaption>GAME 1 · STORY</figcaption></figure><figure><img src="qr2.png" alt="GAME 2 QR"><figcaption>GAME 2 · 마블</figcaption></figure></div>
       <div class="feed"><h2>📡 방금 들어온 점수</h2><div id="feed"><p class="t">아직 기록이 없어요</p></div></div>
-      <div class="rule">게임이 끝나면 결과 화면을 운영자에게 보여 주세요!<br>같은 게임을 여러 번 하면 가장 높은 점수만 반영돼요.</div>
+      <div class="rule">게임을 시작할 때 <b>팀을 꼭 골라 주세요!</b> 끝나면 점수가 자동으로 올라와요.<br>같은 게임을 여러 번 하면 가장 높은 점수만 반영돼요.</div>
     </aside>
   </main>
 </div>
