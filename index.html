@@ -408,8 +408,8 @@ G.clab = {
     const flushScores = async () => { if(!SCORE_URL) return; const q=store.get("clab.scoreQ",[]); if(!q.length) return; const left=[]; for(const d of q) if(!(await postScore(d))) left.push(d); store.set("clab.scoreQ",left); };
     const sendScore = (route, sc, id) => {
       const say = t => { const e=$("#sendst",el); if(e) e.innerHTML=t; };
-      if(!SCORE_URL) return;
       if(!team) return say("개인 플레이는 팀 점수판에 올라가지 않아요");
+      if(!SCORE_URL) return say(`📋 운영자에게 이 화면을 보여 주세요<br><b style="font-size:20px;color:#17274a">${team}팀 · GAME 1 · ${sc}점</b>`);
       const d={id:"g1-"+id+"-"+Math.random().toString(36).slice(2,6),team,game:1,raw:sc,route};
       say("📡 점수판으로 보내는 중…");
       flushScores().then(()=>postScore(d)).then(ok=>{

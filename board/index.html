@@ -4,18 +4,19 @@
 <title>C-Lab 챌린지 · 팀 점수판</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#0d1730;color:#eef3ff;font-family:system-ui,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:#0d1730;color:#eef3ff;font-family:system-ui,'Malgun Gothic','Apple SD Gothic Neo',sans-serif}
 :root{--g1:#e0457b;--g2:#4c7dff;--gold:#ffc94a;--line:#22335c;--card:#14224a;--muted:#93a3c8}
+body.view{overflow:hidden}
+/* ---------- 점수판 (대형 화면) ---------- */
 .wrap{display:grid;grid-template-rows:auto 1fr;height:100vh;padding:2.4vh 2.4vw;gap:2vh}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:2vw}
 header h1{margin:0;font-size:4.6vh;letter-spacing:-.5px;line-height:1.1}
 header h1 span{color:var(--gold)}
 header p{margin:.6vh 0 0;color:var(--muted);font-size:1.9vh}
-.live{display:flex;align-items:center;margin-top:3vh;gap:.8vw;font-size:1.8vh;color:var(--muted);white-space:nowrap}
-.dot{width:1.4vh;height:1.4vh;border-radius:50%;background:#2fd47a;box-shadow:0 0 0 0 #2fd47a88;animation:pulse 2s infinite}
-.live.off .dot{background:#ff6b5b;animation:none}
-.live.off b{color:#ff9b8f}
-@keyframes pulse{70%{box-shadow:0 0 0 1.2vh #2fd47a00}100%{box-shadow:0 0 0 0 #2fd47a00}}
+.live{display:flex;align-items:center;gap:.8vw;font-size:1.8vh;color:var(--muted);white-space:nowrap;margin-top:3vh}
+.dot{width:1.4vh;height:1.4vh;border-radius:50%;background:#2fd47a;animation:pulse 2s infinite}
+.live.off .dot{background:#ff6b5b;animation:none}.live.off b{color:#ff9b8f}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #2fd47a88}70%{box-shadow:0 0 0 1.2vh #2fd47a00}100%{box-shadow:0 0 0 0 #2fd47a00}}
 main{display:grid;grid-template-columns:1fr 25vw;gap:2vw;min-height:0}
 .board{display:flex;flex-direction:column;min-height:0}
 .thead{display:grid;grid-template-columns:7vh 9vh 1fr 1fr 1.6fr;gap:1.2vw;padding:0 1.6vw 1vh;color:var(--muted);font-size:1.7vh;font-weight:700;letter-spacing:.5px}
@@ -34,8 +35,8 @@ main{display:grid;grid-template-columns:1fr 25vw;gap:2vw;min-height:0}
 .sc.none{color:#4b5b82;font-weight:600}
 .g1c{color:#ff9cbd}.g2c{color:#a9c1ff}
 .tot{display:flex;align-items:center;gap:1.2vw}
-.tot b{font-size:5.4vh;font-weight:900;min-width:5.2em;font-variant-numeric:tabular-nums;text-align:right;width:6vw;min-width:0}
-.tot b small{font-size:2.2vh;color:#5d6d94;font-weight:600;vertical-align:middle}
+.tot b{font-size:5.4vh;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;width:6vw}
+.tot b small{font-size:2.2vh;color:#5d6d94;font-weight:600}
 .bar{flex:1;height:2.2vh;background:#0d1730;border-radius:9px;overflow:hidden;display:flex}
 .bar i{display:block;height:100%;transition:width .9s}
 .bar .a{background:var(--g1)}.bar .b{background:var(--g2)}
@@ -50,28 +51,48 @@ aside{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 .feed p:first-of-type{border-top:0}
 .feed p.new{animation:flash 2.2s}
 .feed .t{color:var(--muted);font-size:1.6vh}
-.tag{display:inline-block;font-size:1.4vh;font-weight:800;padding:.2vh .6vw;border-radius:99px;margin-right:.4vw;vertical-align:middle}
+.tag{display:inline-block;font-size:1.4vh;font-weight:800;padding:.2vh .6vw;border-radius:99px;margin-right:.4vw;vertical-align:middle;color:#fff}
 .tag.g1{background:var(--g1)}.tag.g2{background:var(--g2)}
 .rule{font-size:1.5vh;color:var(--muted);line-height:1.5}
-.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:2.4vh;line-height:1.6}
 .tools{position:fixed;right:1vw;top:.6vh;display:flex;gap:.6vw;opacity:.25;transition:opacity .2s}
 .tools:hover{opacity:1}
 .tools button{background:#22335c;color:#fff;border:0;border-radius:1vh;font-size:1.8vh;padding:.8vh 1vw;cursor:pointer}
-dialog{border:0;border-radius:16px;padding:22px;width:min(520px,92vw);background:#fff;color:#17274a;font-size:15px}
-dialog::backdrop{background:#0008}
-dialog h3{margin:0 0 10px}dialog h4{margin:16px 0 6px;font-size:14px;color:#52617b}
-dialog input,dialog select{font:inherit;padding:9px 10px;border:1px solid #b9c8e4;border-radius:9px;width:100%}
-dialog .r{display:flex;gap:8px;align-items:center}dialog .r>*{flex:1}
-dialog button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 12px;background:#194cc8;color:#fff;cursor:pointer;margin-top:8px}
-dialog button.ghost{background:#eef2fb;color:#194cc8}dialog button.danger{background:#c0392b}
-dialog .note{font-size:13px;color:#52617b;margin:6px 0 0;min-height:1.2em}
+/* ---------- 입력 창 (운영자 노트북) ---------- */
+#con{display:none;max-width:1100px;margin:0 auto;padding:18px 20px 40px;color:#17274a}
+body.input{background:#e9eef8}body.input .wrap,body.input .tools{display:none}body.input #con{display:block}
+#con h1{font-size:24px;margin:0}#con .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+#con .grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.pn{background:#fff;border-radius:16px;padding:16px;box-shadow:0 3px 12px #142e7012}
+.pn h2{font-size:16px;margin:0 0 10px;color:#52617b}
+.tb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cbtn{font:inherit;font-weight:900;border:2px solid #d3ddf1;background:#f6f8fe;color:#17274a;border-radius:14px;padding:14px 6px;cursor:pointer;font-size:24px}
+.cbtn.on{background:#194cc8;border-color:#194cc8;color:#fff}
+.gb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gb .cbtn{font-size:17px;line-height:1.3}.gb .cbtn small{display:block;font-size:13px;font-weight:600;opacity:.8}
+.gb .cbtn.on.g1{background:var(--g1);border-color:var(--g1)}.gb .cbtn.on.g2{background:var(--g2);border-color:var(--g2)}
+#val{font:inherit;font-size:34px;font-weight:900;width:100%;padding:10px 14px;border:2px solid #b9c8e4;border-radius:14px;text-align:center}
+#prev{margin:10px 0 0;font-size:17px;min-height:26px;text-align:center}
+.go{font:inherit;font-weight:900;font-size:20px;border:0;border-radius:14px;background:#194cc8;color:#fff;padding:14px;width:100%;margin-top:10px;cursor:pointer}
+.go:disabled{opacity:.4;cursor:default}
+.sbtn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:9px 12px;background:#eef2fb;color:#194cc8;cursor:pointer}
+.sbtn.danger{background:#fde8e6;color:#b42318}
+.sum{width:100%;border-collapse:collapse;font-size:15px}.sum td,.sum th{padding:6px 4px;border-bottom:1px solid #e5eaf3;text-align:right}.sum td:nth-child(2),.sum th:nth-child(2){text-align:left}
+.sum th{color:#52617b;font-size:13px}
+.log{max-height:300px;overflow:auto;margin-top:6px}
+.log p{display:flex;justify-content:space-between;align-items:center;margin:0;padding:6px 0;border-bottom:1px solid #eef1f7;font-size:15px}
+.log button{border:0;background:#fde8e6;color:#b42318;border-radius:8px;padding:4px 9px;cursor:pointer;font-weight:800}
+.muted{color:#52617b;font-size:13px}
+#msg{font-weight:800;min-height:22px;margin:8px 0 0;text-align:center}
+#msg.ok{color:#08774d}#msg.bad{color:#b42318}
+details{margin-top:14px}details input{font:inherit;padding:8px 10px;border:1px solid #b9c8e4;border-radius:9px;width:100%;margin:4px 0}
+.badge{font-size:13px;font-weight:800;padding:4px 10px;border-radius:99px;background:#d8f3e5;color:#08774d}.badge.on{background:#dde7ff;color:#194cc8}
 </style></head>
-<body>
+<body class="view">
 <div class="wrap">
   <header>
     <div><h1>C-Lab 챌린지 · <span>팀 최종 점수</span></h1>
       <p>GAME 1 C-Lab STORY (100점) + GAME 2 상생마블 (50억 → ×2, 100점) = <b>200점 만점</b> · 게임별로 팀 최고점</p></div>
-    <div class="live" id="live"><span class="dot"></span><span id="liveT">연결 중…</span></div>
+    <div class="live" id="live"><span class="dot"></span><span id="liveT">준비 중…</span></div>
   </header>
   <main>
     <section class="board">
@@ -81,56 +102,85 @@ dialog .note{font-size:13px;color:#52617b;margin:6px 0 0;min-height:1.2em}
     <aside>
       <div class="qrs"><figure><img src="qr1.png" alt="GAME 1 QR"><figcaption>GAME 1 · STORY</figcaption></figure><figure><img src="qr2.png" alt="GAME 2 QR"><figcaption>GAME 2 · 마블</figcaption></figure></div>
       <div class="feed"><h2>📡 방금 들어온 점수</h2><div id="feed"><p class="t">아직 기록이 없어요</p></div></div>
-      <div class="rule">게임이 끝나면 점수가 자동으로 올라와요. 팀을 꼭 골라 주세요!<br>같은 게임을 여러 번 하면 가장 높은 점수만 반영돼요.</div>
+      <div class="rule">게임이 끝나면 결과 화면을 운영자에게 보여 주세요!<br>같은 게임을 여러 번 하면 가장 높은 점수만 반영돼요.</div>
     </aside>
   </main>
 </div>
-<div class="tools"><button id="fs" title="전체 화면 (F)">⛶ 전체 화면</button><button id="adm" title="관리">⚙ 관리</button></div>
+<div class="tools"><button id="fs" title="전체 화면 (F)">⛶ 전체 화면</button><button id="openIn" title="입력 창 열기">✏️ 입력 창</button></div>
 
-<dialog id="dlg">
-  <h3>⚙ 점수판 관리</h3>
-  <h4>점수 주소 (Apps Script 웹앱 URL)</h4>
-  <div class="r"><input id="api" placeholder="https://script.google.com/macros/s/…/exec"></div>
-  <h4>관리 PIN</h4>
-  <div class="r"><input id="pin" type="password" inputmode="numeric" placeholder="Code.gs 의 ADMIN_PIN"><button class="ghost" id="ping" style="flex:0 0 auto;margin:0">연결 확인</button></div>
-  <h4>수동 입력 (폰 전송이 실패했을 때)</h4>
-  <div class="r"><select id="mT"></select><select id="mG"><option value="1">GAME 1 (0~100점)</option><option value="2">GAME 2 (0~50억)</option></select><input id="mS" type="number" min="0" max="100" placeholder="점수"></div>
-  <button id="mGo">수동으로 넣기</button>
-  <p class="note">잘못 들어간 점수는 구글 시트 '점수'에서 그 행을 지우면 돼요.</p>
-  <h4>초기화 (연습 기록 지우기)</h4>
-  <button class="danger" id="reset">모든 점수 지우기</button>
-  <p class="note">지운 기록은 시트의 '보관' 탭에 남아요.</p>
-  <p class="note" id="note"></p>
-  <button class="ghost" id="close">닫기</button>
-</dialog>
+<!-- 운영자 입력 창: 같은 파일 주소 끝에 #input -->
+<div id="con">
+  <div class="top"><h1>✏️ 점수 입력 <span class="badge" id="mode">이 노트북에 저장</span></h1>
+    <div><button class="sbtn" id="openBoard">📺 점수판 창 열기</button></div></div>
+  <div class="grid">
+    <div class="pn">
+      <h2>① 팀</h2><div class="tb" id="tb"></div>
+      <h2 style="margin-top:14px">② 게임</h2>
+      <div class="gb"><button class="cbtn g1" data-g="1">GAME 1 · STORY<small>결과 화면의 점수 (0~100)</small></button><button class="cbtn g2" data-g="2">GAME 2 · 마블<small>계약금 억원 그대로 (0~50)</small></button></div>
+      <h2 style="margin-top:14px">③ 점수</h2>
+      <input id="val" type="number" inputmode="numeric" min="0" max="100" placeholder="숫자만">
+      <p id="prev"></p>
+      <button class="go" id="add" disabled>점수 넣기 (Enter)</button>
+      <p id="msg"></p>
+    </div>
+    <div class="pn">
+      <h2>지금 순위</h2>
+      <table class="sum"><thead><tr><th>순위</th><th>팀</th><th>G1</th><th>G2</th><th>합계</th></tr></thead><tbody id="sum"></tbody></table>
+      <h2 style="margin-top:16px">넣은 기록 <span class="muted">(잘못 넣었으면 ✕)</span></h2>
+      <div class="log" id="log"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="sbtn" id="csv">⬇ 기록 내려받기(CSV)</button>
+        <button class="sbtn danger" id="reset">🗑 모든 점수 지우기</button>
+      </div>
+      <details><summary class="muted">온라인 연결 (인터넷 되는 환경에서만 · 구글 Apps Script)</summary>
+        <p class="muted">주소를 넣으면 폰 자동 전송 점수를 읽어요. 비우면 이 노트북 저장으로 돌아가요.</p>
+        <input id="api" placeholder="https://script.google.com/macros/s/…/exec"><input id="pin" type="password" placeholder="관리 PIN (온라인일 때 입력·초기화용)">
+        <button class="sbtn" id="apiSave">저장</button></details>
+    </div>
+  </div>
+</div>
 
 <script>
 'use strict';
-/* 점수 주소: tools/set_score_url.py 로 넣음. 주소 뒤 ?api=… 또는 ⚙ 관리에서 바꿔도 됨(이 브라우저에 기억) */
+/* 기본 = 이 노트북 저장(인터넷 필요 없음). 온라인 연결은 SCORE_URL(tools/set_score_url.py) 또는 입력 창 '온라인 연결' */
 const SCORE_URL="";
-const TEAMS=['N','M','L','K','J','I','Q','P'], POLL=5000;
+const TEAMS=['N','M','L','K','J','I','Q','P'], LKEY='clabBoardLocal';
 const $=id=>document.getElementById(id);
 const qs=new URLSearchParams(location.search);
-if(qs.get('api')) localStorage.setItem('clabBoardApi',qs.get('api'));
-let API=localStorage.getItem('clabBoardApi')||SCORE_URL;
-let last={}, seen=new Set(), first=true, timer=null;
+if(qs.get('api')!==null) localStorage.setItem('clabBoardApi',qs.get('api'));
+let API=localStorage.getItem('clabBoardApi')??SCORE_URL;
+let last={}, seen=new Set(), first=true, timer=null, cur={team:'',game:0}, latest=null;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const hhmm=t=>t?new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'';
+const lget=()=>{ try{ return JSON.parse(localStorage.getItem(LKEY)||'[]')||[]; }catch(e){ return []; } };
+const lset=a=>localStorage.setItem(LKEY,JSON.stringify(a));
+const toScore=(g,raw)=>Math.round(g===1?raw:raw*2);
 
+/* 로컬 기록 → 서버(Code.gs)와 같은 모양 */
+function localData(){
+  const rows=lget(), T={}; TEAMS.forEach(t=>T[t]={team:t,g1:null,g2:null,n1:0,n2:0});
+  rows.forEach(r=>{ const t=T[r.team]; if(!t) return; if(r.game===1){ t.n1++; if(t.g1===null||r.score>t.g1) t.g1=r.score; } if(r.game===2){ t.n2++; if(t.g2===null||r.score>t.g2) t.g2=r.score; } });
+  return {ok:true,teams:TEAMS.map(k=>({...T[k],total:(T[k].g1||0)+(T[k].g2||0)})),recent:rows.slice(-8).reverse().map(r=>({t:r.t,team:r.team,game:r.game,score:r.score,how:''})),plays:rows.length};
+}
+function order(data){
+  const T=TEAMS.map(t=>(data.teams||[]).find(x=>x.team===t)||{team:t,g1:null,g2:null,n1:0,n2:0});
+  T.forEach(t=>{ t.played=t.g1!==null||t.g2!==null; t.total=(t.g1||0)+(t.g2||0); });
+  const o=[...T].sort((a,b)=>(b.played-a.played)||(b.total-a.total)||TEAMS.indexOf(a.team)-TEAMS.indexOf(b.team));
+  o.forEach(t=>t.rank=t.played?o.filter(x=>x.played&&x.total>t.total).length+1:null);
+  return o;
+}
+
+/* ---------- 점수판 그리기 ---------- */
 const rowsEl=$('rows');
 TEAMS.forEach(t=>{ const d=document.createElement('div'); d.className='row wait'; d.id='row-'+t; d.innerHTML=`<div class="rank">–</div><div class="team">${t}</div><div class="sc g1c none">–</div><div class="sc g2c none">–</div><div class="tot"><b>0</b><div class="bar"><i class="a" style="width:0"></i><i class="b" style="width:0"></i></div></div>`; rowsEl.appendChild(d); });
-
 function render(data){
-  const T=TEAMS.map(t=>(data.teams||[]).find(x=>x.team===t)||{team:t,g1:null,g2:null,n1:0,n2:0,total:0});
-  T.forEach(t=>{ t.played=t.g1!==null||t.g2!==null; t.total=(t.g1||0)+(t.g2||0); });
-  const order=[...T].sort((a,b)=>(b.played-a.played)||(b.total-a.total)||TEAMS.indexOf(a.team)-TEAMS.indexOf(b.team));
-  order.forEach((t,i)=>{
-    const rank=t.played?order.filter(x=>x.played&&x.total>t.total).length+1:null;
-    const r=$('row-'+t.team);
-    r.style.top=`calc(${i*12.5}% )`;
+  latest=data;
+  order(data).forEach((t,i)=>{
+    const r=$('row-'+t.team), rank=t.rank;
+    r.style.top=(i*12.5)+'%';
     r.className='row'+(t.played?'':' wait')+(rank&&rank<=3?' r'+rank:'');
     const sc=(v,n)=>v===null?'–':`${v}<small>${n>1?n+'판':''}</small>`;
-    r.children[0].textContent=rank?rank:'–';
+    r.children[0].textContent=rank||'–';
     r.children[2].innerHTML=sc(t.g1,t.n1); r.children[2].classList.toggle('none',t.g1===null);
     r.children[3].innerHTML=sc(t.g2,t.n2); r.children[3].classList.toggle('none',t.g2===null);
     r.querySelector('.tot b').innerHTML=t.played?t.total:'<small>대기</small>';
@@ -139,45 +189,87 @@ function render(data){
     if(!first&&last[t.team]!==undefined&&last[t.team]!==t.total){ r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
     last[t.team]=t.total;
   });
-  const rec=data.recent||[];
-  $('feed').innerHTML=rec.length?rec.map(x=>{ const k=[x.t,x.team,x.game,x.score].join('|'), nw=!first&&!seen.has(k); seen.add(k);
-    return `<p class="${nw?'new':''}"><span><span class="tag g${x.game}">G${x.game}</span><b>${esc(x.team)}팀</b> ${esc(x.score)}점${x.how==='수동'?' <span class="t">(수동)</span>':''}</span><span class="t">${hhmm(x.t)}</span></p>`; }).join(''):'<p class="t">아직 기록이 없어요</p>';
-  if(first) rec.forEach(x=>seen.add([x.t,x.team,x.game,x.score].join('|')));
+  const rec=data.recent||[], key=x=>[x.t,x.team,x.game,x.score].join('|');
+  $('feed').innerHTML=rec.length?rec.map(x=>{ const nw=!first&&!seen.has(key(x));
+    return `<p class="${nw?'new':''}"><span><span class="tag g${x.game}">G${x.game}</span><b>${esc(x.team)}팀</b> ${esc(x.score)}점</span><span class="t">${hhmm(x.t)}</span></p>`; }).join(''):'<p class="t">아직 기록이 없어요</p>';
+  rec.forEach(x=>seen.add(key(x)));
   first=false;
+  renderCon();
 }
-
 function setLive(ok,txt){ $('live').classList.toggle('off',!ok); $('liveT').innerHTML=txt; }
+
 async function poll(){
   clearTimeout(timer);
-  if(!API){ setLive(false,'<b>점수 주소가 없어요</b> · ⚙ 관리에서 넣어 주세요'); return; }
-  try{
-    const r=await fetch(API,{cache:'no-store'}); const d=await r.json();
-    if(!d.ok) throw new Error('bad');
-    render(d); setLive(true,`LIVE · 5초마다 갱신 · ${hhmm(Date.now())} · 기록 ${d.plays??0}판`);
-  }catch(e){ setLive(false,`<b>연결 끊김</b> · 다시 시도 중 (마지막 화면 유지)`); }
-  timer=setTimeout(poll,POLL);
+  if(!API){ render(localData()); setLive(true,`LIVE · ${hhmm(Date.now())} · 기록 ${lget().length}개`); timer=setTimeout(poll,1000); return; }
+  try{ const r=await fetch(API,{cache:'no-store'}); const d=await r.json(); if(!d.ok) throw 0;
+    render(d); setLive(true,`LIVE · 온라인 · ${hhmm(Date.now())} · 기록 ${d.plays??0}판`);
+  }catch(e){ setLive(false,'<b>연결 끊김</b> · 다시 시도 중 (마지막 화면 유지)'); }
+  timer=setTimeout(poll,5000);
 }
+window.addEventListener('storage',e=>{ if(e.key===LKEY&&!API) poll(); if(e.key==='clabBoardApi'){ API=e.newValue||''; first=true; last={}; poll(); } });
 
-async function admin(params){
-  if(!API) return {ok:false,err:'api'};
-  const u=new URL(API); Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
-  try{ const r=await fetch(u,{cache:'no-store'}); return await r.json(); }catch(e){ return {ok:false,err:'net'}; }
+/* ---------- 입력 창 ---------- */
+const isInput=()=>location.hash==='#input';
+function applyView(){ document.body.className=isInput()?'input':'view'; if(isInput()) setTimeout(()=>$('val').focus(),50); }
+window.addEventListener('hashchange',applyView);
+$('tb').innerHTML=TEAMS.map(t=>`<button class="cbtn" data-t="${t}">${t}</button>`).join('');
+const say=(t,ok)=>{ $('msg').textContent=t; $('msg').className=ok?'ok':'bad'; };
+function prev(){
+  const v=$('val').value, g=cur.game, n=Number(v), max=g===1?100:50;
+  $$('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===cur.team));
+  $$('[data-g]').forEach(b=>b.classList.toggle('on',+b.dataset.g===g));
+  $('val').max=max; $('val').placeholder=g===2?'억 (0~50)':g===1?'점수 (0~100)':'숫자만';
+  const ok=cur.team&&g&&v!==''&&Number.isFinite(n)&&n>=0&&n<=max;
+  $('add').disabled=!ok;
+  $('prev').innerHTML=!cur.team?'팀을 골라 주세요':!g?'게임을 골라 주세요':v===''?'점수를 넣어 주세요':!ok?`<span style="color:#b42318">0~${max} 사이로 넣어 주세요</span>`:
+    `<b>${cur.team}팀 · GAME ${g}</b> · ${g===2?`${n}억 → <b>${toScore(2,n)}점</b>`:`<b>${toScore(1,n)}점</b>`}`;
+  return ok;
 }
-const ERR={pin:'PIN이 맞지 않아요',net:'연결할 수 없어요 (인터넷·주소 확인)',api:'점수 주소를 먼저 넣어 주세요',bad:'팀·게임·점수를 확인해 주세요',range:'점수 범위를 확인해 주세요 (GAME 1 0~100, GAME 2 0~50억)'};
-const note=t=>$('note').textContent=t;
-$('mT').innerHTML=TEAMS.map(t=>`<option>${t}</option>`).join('');
-$('mG').onchange=()=>{ $('mS').max=$('mG').value==='1'?100:50; $('mS').placeholder=$('mG').value==='1'?'점수 (0~100)':'억 (0~50)'; };
-$('adm').onclick=()=>{ $('api').value=API; note(''); $('dlg').showModal(); };
-$('close').onclick=()=>$('dlg').close();
-$('api').onchange=()=>{ API=$('api').value.trim(); localStorage.setItem('clabBoardApi',API); first=true; last={}; poll(); };
-$('ping').onclick=async()=>{ API=$('api').value.trim(); localStorage.setItem('clabBoardApi',API); const r=await admin({action:'ping',pin:$('pin').value}); note(!r.ok?ERR[r.err]||'오류':r.pinOk?'✅ 연결 OK · PIN 맞음':'✅ 연결 OK · PIN은 틀려요'); poll(); };
-$('mGo').onclick=async()=>{ const v=$('mS').value; if(v==='') return note('점수를 넣어 주세요');
-  const r=await admin({action:'manual',pin:$('pin').value,team:$('mT').value,game:$('mG').value,raw:v,id:'m-'+Date.now()});
-  note(r.ok?`✅ ${r.team}팀 GAME ${r.game} · ${r.score}점 넣었어요`:ERR[r.err]||'오류'); poll(); };
-$('reset').onclick=async()=>{ if(prompt('모든 점수를 지워요. 계속하려면 "초기화" 라고 써 주세요')!=='초기화') return note('취소했어요');
-  const r=await admin({action:'reset',pin:$('pin').value}); note(r.ok?`✅ ${r.cleared}개 기록을 지웠어요 (보관 탭에 남음)`:ERR[r.err]||'오류'); first=true; last={}; poll(); };
+const $$=s=>[...document.querySelectorAll(s)];
+$$('[data-t]').forEach(b=>b.onclick=()=>{ cur.team=b.dataset.t; prev(); $('val').focus(); });
+$$('[data-g]').forEach(b=>b.onclick=()=>{ cur.game=+b.dataset.g; prev(); $('val').focus(); });
+$('val').oninput=prev;
+$('val').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); add(); } };
+async function add(){
+  if(!prev()) return;
+  const raw=Number($('val').value), g=cur.game, team=cur.team, score=toScore(g,raw);
+  if(API){ const u=new URL(API); Object.entries({action:'manual',pin:$('pin').value||localStorage.getItem('clabBoardPin')||'',team,game:g,raw,id:'m-'+Date.now()}).forEach(([k,v])=>u.searchParams.set(k,v));
+    try{ const r=await (await fetch(u,{cache:'no-store'})).json(); if(!r.ok) return say(r.err==='pin'?'PIN이 맞지 않아요 (온라인 연결에서 PIN 입력)':'넣지 못했어요',false); }catch(e){ return say('연결할 수 없어요',false); }
+  } else { const a=lget(); a.push({id:'L'+Date.now(),t:Date.now(),team,game:g,raw,score}); lset(a); }
+  say(`✅ ${team}팀 GAME ${g} · ${score}점 넣었어요`,true);
+  $('val').value=''; cur={team:'',game:0}; prev(); poll();
+}
+$('add').onclick=add;
+function renderCon(){
+  if(!isInput()||!latest) return;
+  $('mode').textContent=API?'온라인(구글 시트)':'이 노트북에 저장'; $('mode').className='badge'+(API?' on':'');
+  $('sum').innerHTML=order(latest).map(t=>`<tr style="${t.played?'':'opacity:.4'}"><td>${t.rank||'–'}</td><td><b>${t.team}팀</b></td><td>${t.g1??'–'}</td><td>${t.g2??'–'}</td><td><b>${t.played?t.total:'–'}</b></td></tr>`).join('');
+  if(API){ $('log').innerHTML='<p class="muted">온라인 모드: 수정·삭제는 구글 시트에서 해요</p>'; return; }
+  const a=lget();
+  $('log').innerHTML=a.length?[...a].reverse().map(r=>`<p><span><span class="tag g${r.game}">G${r.game}</span><b>${r.team}팀</b> ${r.score}점${r.game===2?` <span class="muted">(${r.raw}억)</span>`:''} <span class="muted">${hhmm(r.t)}</span></span><button data-del="${r.id}">✕</button></p>`).join(''):'<p class="muted">아직 기록이 없어요</p>';
+  $$('[data-del]').forEach(b=>b.onclick=()=>{ const r=lget().find(x=>x.id===b.dataset.del); if(!r||!confirm(`${r.team}팀 GAME ${r.game} ${r.score}점 기록을 지울까요?`)) return; lset(lget().filter(x=>x.id!==r.id)); poll(); });
+}
+$('reset').onclick=async()=>{
+  if(prompt('모든 점수를 지워요. 계속하려면 "초기화" 라고 써 주세요')!=='초기화') return say('취소했어요',false);
+  if(API){ const u=new URL(API); u.searchParams.set('action','reset'); u.searchParams.set('pin',$('pin').value||localStorage.getItem('clabBoardPin')||'');
+    try{ const r=await (await fetch(u,{cache:'no-store'})).json(); if(!r.ok) return say('PIN이 맞지 않아요',false); }catch(e){ return say('연결할 수 없어요',false); } }
+  else { const a=lget(); if(a.length) localStorage.setItem(LKEY+'.backup',JSON.stringify(a)); lset([]); }
+  first=true; last={}; seen=new Set(); say('✅ 모두 지웠어요',true); poll();
+};
+$('csv').onclick=()=>{
+  const rows=API?[]:lget(), d=latest?order(latest):[];
+  const lines=['순위,팀,GAME1,GAME2,합계',...d.map(t=>[t.rank||'',t.team,t.g1??'',t.g2??'',t.played?t.total:''].join(',')),'','시각,팀,게임,점수,원래 값',...rows.map(r=>[new Date(r.t).toLocaleString('ko-KR'),r.team,r.game,r.score,r.raw].map(x=>`"${x}"`).join(','))];
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'})); a.download='C-Lab_점수_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.csv'; a.click();
+};
+$('api').value=API; $('pin').value=localStorage.getItem('clabBoardPin')||'';
+$('apiSave').onclick=()=>{ API=$('api').value.trim(); localStorage.setItem('clabBoardApi',API); localStorage.setItem('clabBoardPin',$('pin').value); first=true; last={}; say(API?'온라인 연결로 바꿨어요':'이 노트북 저장으로 바꿨어요',true); poll(); };
+
+/* 창 열기 · 전체 화면 */
+const here=location.href.split('#')[0];
+$('openBoard').onclick=()=>window.open(here,'clabBoard','width=1280,height=720');
+$('openIn').onclick=()=>window.open(here+'#input','clabInput','width=1100,height=760');
 const fsT=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-$('fs').onclick=fsT; document.addEventListener('keydown',e=>{ if((e.key==='f'||e.key==='F')&&!$('dlg').open) fsT(); });
-poll();
+$('fs').onclick=fsT; document.addEventListener('keydown',e=>{ if(!isInput()&&(e.key==='f'||e.key==='F')) fsT(); });
+applyView(); prev(); poll();
 </script>
 </body></html>
