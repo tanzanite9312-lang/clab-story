@@ -403,7 +403,7 @@ G.clab = {
     const self=this;
     let team="";
     /* 팀 점수판(구글 Apps Script) — 주소는 tools/set_score_url.py 로 넣음. 비어 있으면 보내지 않음 */
-    const SCORE_URL="";
+    const SCORE_URL="https://script.google.com/macros/s/AKfycbwHUUKwa0EbM2VTcTkpKdyXjVVmP1ZqHmcNORTLNgw1HyE_Na6U0cDBTcCIFtgoXyoQBg/exec";
     const postScore = d => fetch(SCORE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(()=>true,()=>false);
     const flushScores = async () => { if(!SCORE_URL) return; const q=store.get("clab.scoreQ",[]); if(!q.length) return; const left=[]; for(const d of q) if(!(await postScore(d))) left.push(d); store.set("clab.scoreQ",left); };
     const sendScore = (route, sc, id) => {
