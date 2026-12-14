@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d2330">
+<title>C-Lab STORY · C-Lab 인생게임</title>
+
+<style>
+  :root{--bg:#f4f5f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--line:#e3e6eb;--c:#1f4fd8;--r:16px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+    line-height:1.55;font-size:16px;-webkit-text-size-adjust:100%}
+  button{font-family:inherit;font-size:inherit;cursor:pointer}
+  input,textarea{font-family:inherit;font-size:16px}
+  .wrap{max-width:820px;margin:0 auto;padding:14px 14px 80px}
+  .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .top h1{font-size:19px;margin:0;flex:1;letter-spacing:-.3px}
+  .iconbtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 12px;font-size:14px}
+  .muted{color:var(--sub);font-size:14px}
+  /* 홈 */
+  .hello{background:#1d2330;color:#fff;border-radius:var(--r);padding:18px;margin-bottom:14px}
+  .hello h2{margin:0 0 4px;font-size:22px}
+  .hello p{margin:0;opacity:.85;font-size:14.5px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .tile{border:0;border-radius:var(--r);padding:16px 14px;text-align:left;color:#fff;min-height:128px;display:flex;flex-direction:column;gap:4px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
+  .tile .e{font-size:30px}
+  .tile b{font-size:16.5px;letter-spacing:-.3px}
+  .tile span{font-size:13px;opacity:.92}
+  .tile .stat{margin-top:auto;font-size:12.5px;background:rgba(255,255,255,.2);border-radius:99px;padding:2px 9px;align-self:flex-start}
+  .tile.wait{background:#fff!important;color:var(--sub);border:2px dashed #d0d5dd}
+  /* 공통 */
+  .hero{border-radius:var(--r);padding:16px;color:#fff;margin-bottom:12px;background:var(--c)}
+  .hero h2{margin:0;font-size:21px;letter-spacing:-.3px}
+  .hero p{margin:4px 0 0;font-size:14.5px;opacity:.92}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+  .card h3{margin:0 0 10px;font-size:17px}
+  .big{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;color:#fff;background:var(--c)}
+  .big.ghost{background:#fff;color:var(--c);border:2px solid var(--c)}
+  .big:disabled{opacity:.4}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row>*{flex:1}
+  .opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px;font-size:16px;text-align:left;width:100%;margin:6px 0}
+  .opt.ok{border-color:#12b76a;background:#ecfdf3}
+  .opt.no{border-color:#f04438;background:#fef3f2}
+  .pill{display:inline-block;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;margin:2px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d2330;color:#fff;padding:12px 18px;border-radius:99px;font-weight:600;opacity:0;transition:.25s;z-index:99;max-width:90vw;text-align:center;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .tip{background:#f2f4f7;border-radius:12px;padding:10px 12px;font-size:14px;color:#344054}
+  details.op{margin-top:16px}
+  details.op summary{color:var(--sub);font-size:13.5px;cursor:pointer}
+  .reset{border:1px solid #fda29b;color:#b42318;background:#fff;border-radius:10px;padding:8px 12px;font-size:13.5px;margin-top:8px}
+  .wall{display:flex;flex-wrap:wrap;gap:8px}
+  .note{background:#fff3bf;border-radius:4px;padding:8px 10px;font-size:14px;max-width:100%;box-shadow:0 1px 2px rgba(0,0,0,.08);transform:rotate(var(--rot,0deg))}
+  .input{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px}
+  .input:focus{outline:none;border-color:var(--c)}
+  .progress{height:14px;background:#eaecf0;border-radius:99px;overflow:hidden}
+  .progress>div{height:100%;background:var(--c);border-radius:99px;transition:width .4s}
+  .step-dots{display:flex;gap:6px;margin-bottom:10px}
+  .step-dots i{flex:1;height:5px;border-radius:9px;background:#e4e7ec}
+  .step-dots i.on{background:var(--c)}
+  .center{text-align:center}
+  .huge{font-size:44px;font-weight:800;letter-spacing:-1px}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+  .pop{animation:pop .45s ease}
+  /* 9칸 */
+  .grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .grid9 button{aspect-ratio:1;border:0;border-radius:14px;background:var(--c);color:#fff;font-size:28px;font-weight:800}
+  .grid9 button.done{background:#d0d5dd;color:#fff}
+  /* 채팅 */
+  .phone{background:#b2c7da;border-radius:20px;padding:16px;min-height:150px;display:flex;flex-direction:column;justify-content:flex-end}
+  .bubble{background:#fff;border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:17px;max-width:85%;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+  .bubble small{display:block;color:#667085;font-size:12px;margin-top:4px}
+  .lights{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .lights button{border:0;border-radius:14px;padding:16px 6px;font-weight:700;color:#fff;font-size:16px}
+  /* 숫자판 */
+  .board{position:relative;width:100%;aspect-ratio:1;background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden;touch-action:manipulation}
+  .board button{position:absolute;border:0;background:transparent;font-weight:800;color:#1d2330;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px}
+  .board button.hit{color:#d0d5dd}
+  .board button.miss{background:#fee4e2}
+  .board.neat button{background:#f2f4f7}
+  .board.neat button.hit{background:#ecfdf3;color:#12b76a}
+  .timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+  /* 강아지 */
+  .dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+  .dots i{aspect-ratio:1;border-radius:50%;background:#f4d58d;transition:.5s;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+  .dots i.fade{background:#eaecf0}
+  .dots i.gold{background:#c98a00;box-shadow:0 0 0 3px #fde68a}
+  .life{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .life div{background:#fff8e1;border-radius:12px;padding:10px;text-align:center;font-size:13.5px}
+  .life b{display:block;font-size:22px}
+  /* 시야 */
+  .view{position:relative;border-radius:16px;overflow:hidden;background:#fff}
+  .view svg{display:block;width:100%;height:auto}
+  .view .ghost{position:absolute;inset:0;opacity:0;pointer-events:none;transition:.3s}
+  .view .tunnel{position:absolute;inset:0;pointer-events:none;opacity:0;transition:.3s;background:radial-gradient(circle at 50% 50%,transparent 20%,rgba(0,0,0,.93) 46%)}
+  .modes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .modes button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-weight:600}
+  .modes button.on{border-color:var(--c);background:var(--c);color:#fff}
+  /* 키오스크 */
+  .kiosk{background:#1d2330;border-radius:22px;padding:14px;color:#fff}
+  .kiosk .scr{background:#fff;color:var(--ink);border-radius:14px;padding:14px}
+  .story{border:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff;width:100%;text-align:left}
+  .story.on{border-color:var(--c);box-shadow:0 0 0 3px rgba(232,89,12,.15)}
+  .tag{margin-top:12px;border:0;width:100%;border-radius:18px;padding:22px;font-size:22px;font-weight:800;background:linear-gradient(135deg,#e8590c,#f59f00);color:#fff}
+  .switch{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:10px;color:#fff}
+  .switch input{width:22px;height:22px}
+  /* 투자 */
+  .su{border:2px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;background:#fff}
+  .su .h{display:flex;align-items:center;gap:8px}
+  .su .h b{flex:1}
+  .stepper{display:flex;align-items:center;gap:8px}
+  .stepper button{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:20px;font-weight:700}
+  .stepper span{min-width:70px;text-align:center;font-weight:700}
+  .bars .b{margin:8px 0}
+  .bars .b div.progress{height:18px}
+  /* 꿈 */
+  .snip{margin:0 0 10px;background:#1d2330;color:#e9ecef;padding:12px 14px;border-radius:12px;font-size:15px;line-height:1.5;white-space:pre-wrap}
+  .stars{font-size:12.5px;color:#667085;margin-top:4px}
+  .dream-card{background:linear-gradient(135deg,#1c7ed6,#4dabf7);color:#fff;border-radius:18px;padding:22px;text-align:center}
+  .dream-card .q{font-size:14px;opacity:.85}
+  .dream-card .d{font-size:28px;font-weight:800;margin:6px 0}
+  .stairs{display:flex;align-items:flex-end;gap:4px;height:150px;padding:8px;background:#f8f9fb;border-radius:14px;overflow:hidden}
+  .stairs i{flex:1;background:var(--c);border-radius:4px 4px 0 0;transition:height .4s}
+  .stairs i.empty{background:#e4e7ec}
+  @keyframes rise{0%{transform:scaleY(0);transform-origin:bottom}100%{transform:scaleY(1);transform-origin:bottom}}
+  .stairs i.rise{animation:rise .6s ease;background:#f59f00}
+  .sheet{position:fixed;inset:0;z-index:50;background:rgba(16,24,40,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+  .sheet .card{width:100%;max-width:560px;margin:0;max-height:88vh;overflow:auto}
+  @media (min-width:700px){.sheet{align-items:center}}
+
+  /* C-Lab 인생게임 */
+  .lg-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:0 0 10px}
+  .lg-steps span{font-size:11px;padding:6px 2px;border-radius:8px;background:#eef0f3;color:#667085;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+  .lg-steps span.on{background:var(--c);color:#fff;font-weight:700}
+  .lg-steps span.done{background:#ecfdf3;color:#067647}
+  .lg-clock{display:flex;gap:4px;margin:0 0 10px}
+  .lg-clock span{flex:1;font-size:11.5px;text-align:center;padding:6px 2px;border-radius:8px;background:#f2f4f7;color:#98a2b3;line-height:1.2}
+  .lg-clock span.on{background:#1d2330;color:#fff;font-weight:700}
+  .lg-clock span.done{background:#e4e7ec;color:#475467}
+  .lg-help{background:#fff;border:1px dashed #d0d5dd;border-radius:12px;padding:8px 12px;margin:0 0 10px}
+  .lg-help summary{cursor:pointer;font-weight:700;font-size:14px}
+  .lg-help p{margin:6px 0 0;font-size:14px;color:#475467}
+  .lg-opt{display:flex;flex-direction:column;gap:4px}
+  .lg-opt b{font-size:16.5px}
+  .lg-opt small{font-size:13.5px;color:#475467}
+  .lg-opt[disabled]{opacity:.5;background:#f9fafb}
+  .lg-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .lg-stat:last-child{border-bottom:0}
+  .lg-stat > div:first-child{display:flex;flex-direction:column}
+  .lg-stat small{color:#667085;font-size:12.5px}
+  .lg-stat .stepper span{min-width:60px}
+  .lg-role{width:100%;min-height:130px;margin-bottom:10px}
+  .lg-role span{line-height:1.45}
+  .lg-how p{margin:0 0 6px;font-size:14.5px}
+  .lg-rank{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  .lg-rank small{color:#667085}
+  .lg-rank.me{background:#fff7fa;border-radius:8px;padding:7px 6px}
+
+  /* C-Lab STORY (비주얼노벨) */
+  .vn{position:relative;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);margin-bottom:12px}
+  .vn-hud{display:flex;gap:6px;align-items:center;background:rgba(17,17,30,.92);color:#fff;padding:8px 10px;font-size:13px}
+  .vn-hud span{background:rgba(255,255,255,.12);border-radius:99px;padding:4px 10px}
+  .vn-hud button{margin-left:auto;border:0;border-radius:99px;padding:5px 10px;background:#fff;color:#1d2330;font-weight:700;font-size:13px}
+  .vn-hud button+button{margin-left:0}
+  .vn-stage{position:relative;height:300px;overflow:hidden;cursor:pointer}
+  .vn-deco{position:absolute;inset:auto 0 8px 0;text-align:center;font-size:34px;letter-spacing:40px;opacity:.35}
+  .vn-big{position:absolute;left:14px;top:12px;font-size:54px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));animation:vnPop .5s}
+  .vn-char{position:absolute;left:0;right:0;margin:0 auto;bottom:-6px;width:230px}
+  .vn-char.small{width:150px;bottom:-4px}
+  .vn-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+  .vn-box{position:relative;background:#fff;margin:-46px 10px 0;box-shadow:0 -4px 16px rgba(0,0,0,.08);border-radius:16px;padding:14px 16px 22px;min-height:96px;border:3px solid #f3c4d6;cursor:pointer;z-index:2}
+  .vn-name{position:absolute;top:-16px;left:14px;background:var(--c);color:#fff;border-radius:10px;padding:3px 12px;font-weight:800;font-size:15px}
+  .vn-name small{font-weight:500;opacity:.85;font-size:11.5px;margin-left:4px}
+  .vn-name.sys{background:#1d2330}
+  .vn-text{font-size:17px;line-height:1.6;color:#1d2330;margin-top:4px}
+  .vn-text small{font-size:13.5px;color:#475467}
+  .vn-next{position:absolute;right:14px;bottom:4px;color:var(--c);animation:vnBlink 1s infinite;font-size:14px}
+  .vn-under{background:#fff;padding:12px 10px 14px}
+  .vn-ctl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .vn-skip{border:1px solid #d0d5dd;background:#fff;border-radius:99px;padding:7px 12px;font-size:13.5px;font-weight:600}
+  .vn-choices{display:flex;flex-direction:column;gap:8px}
+  .vn-ch{text-align:left;border:2px solid #f3c4d6;background:#fff;border-left:8px solid var(--c);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;font-size:16px;box-shadow:0 2px 0 rgba(0,0,0,.05)}
+  .vn-ch small{font-size:13px;color:#475467}
+  .vn-ch:active{transform:scale(.99)}
+  .vn-ch[disabled]{opacity:.5;border-left-color:#98a2b3;background:#f9fafb}
+  .vn-help{border:1px dashed #d0d5dd;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:14px}
+  .vn-help summary{cursor:pointer;font-weight:700}
+  .vn-help p{margin:6px 0 0;color:#475467}
+  .vn-port{display:flex;flex-direction:column;gap:4px;background:#f2f6ff;border-radius:12px;padding:8px 10px;margin:0 0 10px;font-size:13.5px}
+  .vn-port span{display:flex;gap:6px;align-items:center}
+  .vn-port b{margin-left:auto}
+  .vn-chapter{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;cursor:pointer;animation:vnFade .5s}
+  .vn-chno{font-size:14px;letter-spacing:4px;opacity:.85}
+  .vn-chti{font-size:28px;font-weight:800;margin:8px 0;text-shadow:0 3px 12px rgba(0,0,0,.3)}
+  .vn-chsub{font-size:16px;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 14px}
+  .vn-title{position:relative;min-height:520px;color:#fff;text-align:center;padding:26px 16px 18px;overflow:hidden}
+  .vn-tsub{font-size:12px;letter-spacing:3px;opacity:.85}
+  .vn-tmain{font-size:44px;font-weight:900;letter-spacing:-1px;margin-top:4px;text-shadow:0 4px 16px rgba(0,0,0,.3)}
+  .vn-ttag{font-size:16px;opacity:.95}
+  .vn-tchars{display:flex;justify-content:center;margin:8px 0 -6px}
+  .vn-tchars div{width:150px}
+  .vn-tchars svg{width:100%;height:auto}
+  .vn-tbtn{position:relative;z-index:2;display:block;width:100%;max-width:320px;margin:0 auto;border:0;border-radius:16px;padding:16px;font-size:20px;font-weight:800;background:#fff;color:#c2255c;box-shadow:0 6px 0 rgba(0,0,0,.18);animation:vnPulse 1.6s infinite}
+  @keyframes vnPulse{50%{box-shadow:0 0 0 6px rgba(255,255,255,.45),0 6px 0 rgba(0,0,0,.18)}}
+  .vn-tsmall{display:flex;justify-content:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+  .vn-tsmall button{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.15);color:#fff;border-radius:99px;padding:7px 12px;font-size:14px;font-weight:600}
+  .vn-kings{margin:14px auto 0;max-width:330px;background:rgba(255,255,255,.92);border-radius:16px;padding:10px 12px;color:#1d2330;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+  .vn-ktitle{font-size:12px;font-weight:800;letter-spacing:.12em;color:#c2255c;text-align:center;margin-bottom:4px}
+  .vn-king{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:14px}
+  .vn-king+.vn-king{border-top:1px dashed #e4e7ec}
+  .vn-king span{flex:none;width:96px;font-size:12.5px;color:#667085;font-weight:700}
+  .vn-king b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vn-king b small{font-weight:500;color:#667085}
+  .vn-king em{flex:none;font-style:normal;font-size:12px;font-weight:800;color:#fff;border-radius:999px;padding:2px 8px}
+  .vn-king i{flex:1;font-style:normal;font-size:13px;color:#98a2b3}
+  .vn-pick{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 10px 54px}
+  .vn-pick .pk-c{width:96px}
+  .vn-pick button{border:0;border-radius:16px;background:rgba(255,255,255,.92);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 6px 10px;gap:2px;overflow:hidden}
+  .vn-pick button:first-child{box-shadow:inset 0 0 0 3px #c2255c}
+  .vn-pick button:last-child{box-shadow:inset 0 0 0 3px #1f4fd8}
+  .pk-c{width:110px}
+  .vn-pick b{font-size:15px;color:#1d2330}
+  .vn-pick small{font-size:12px;color:#475467;line-height:1.3}
+  .vn-ending{min-height:360px;color:#fff;text-align:center;padding:24px 16px 0;position:relative;overflow:hidden;animation:vnFade .6s}
+  .vn-eno{font-size:14px;letter-spacing:5px;opacity:.9}
+  .vn-eti{font-size:30px;font-weight:900;margin:6px 0;text-shadow:0 4px 16px rgba(0,0,0,.3)}
+  .vn-esub{font-size:15px;opacity:.95}
+  .vn-echar{width:190px;margin:8px auto -8px}
+  @keyframes vnBlink{50%{opacity:.45}}
+  @keyframes vnFade{from{opacity:0}to{opacity:1}}
+  @keyframes vnPop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  @media (min-width:700px){.vn-stage{height:360px}.vn-char{width:270px}}
+
+  /* C-Lab STORY v2 */
+  .vn-timer{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:700;color:#1d2330}
+  .vn-timer .tb{flex:1;height:10px;background:#eef0f3;border-radius:99px;overflow:hidden}
+  .vn-timer .tb i{display:block;height:100%;background:linear-gradient(90deg,#12b76a,#f79009);border-radius:99px;transition:width .25s linear}
+  .vn-timer.hot{color:#d92d20}
+  .vn-timer.hot .tb i{background:#f04438}
+  .vn-presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+  .vn-presets button{border:2px solid #f3c4d6;background:#fff;border-radius:14px;padding:12px 6px;font-size:16px;font-weight:700}
+  .vn-namebox{display:flex;align-items:center;gap:8px}
+  .vn-namebox span{font-weight:700;white-space:nowrap}
+  .vn-namebox .input{flex:1;font-size:18px;margin:0}
+  .vn-year{font-size:64px;font-weight:900;letter-spacing:-2px;line-height:1;margin:6px 0;text-shadow:0 4px 16px rgba(0,0,0,.35)}
+  .vn-year small{font-size:26px;opacity:.85}
+  .vn-grade{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;color:#fff;font-size:40px;font-weight:900;margin:10px auto 0;border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.25);line-height:1}
+  .vn-grade small{font-size:12px;font-weight:700;margin-top:2px}
+  .vn-score{display:grid;grid-template-columns:1fr 70px 52px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  .vn-score div:first-child{display:flex;flex-direction:column}
+  .vn-score small{color:#667085;font-size:12px}
+  .vn-score .tb{height:8px;background:#eef0f3;border-radius:99px;overflow:hidden}
+  .vn-score .tb i{display:block;height:100%;background:var(--c)}
+  .vn-score > b{text-align:right;font-size:14px}
+
+  .vn-mk{background:#fff8e6;border:2px solid #fec84b;border-radius:14px;padding:10px 12px;margin:0 0 10px}
+  .vn-mk b{font-size:14px;color:#b54708}
+  .vn-mk p{margin:4px 0 2px;font-size:15.5px;line-height:1.5;color:#1d2330}
+  .vn-mk small{font-size:12.5px;color:#667085}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================
+   저장소 (부스 기기 한 대 안에서만 누적. 막히면 메모리로)
+   ====================================================== */
+const MEM = {};
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("csrfair:"+k); return v===null ? (k in MEM ? MEM[k] : d) : JSON.parse(v); }catch(e){ return k in MEM ? MEM[k] : d; } },
+  set(k, v){ MEM[k]=v; try{ localStorage.setItem("csrfair:"+k, JSON.stringify(v)); }catch(e){} },
+  clear(prefix){ Object.keys(MEM).forEach(k=>{ if(k.startsWith(prefix)) delete MEM[k]; });
+    try{ Object.keys(localStorage).forEach(k=>{ if(k.startsWith("csrfair:"+prefix)) localStorage.removeItem(k); }); }catch(e){} }
+};
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const won = n => n.toLocaleString("ko-KR");
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),1800); }
+const rot = () => (Math.random()*4-2).toFixed(1)+"deg";
+const wallHTML = arr => arr.length ? `<div class="wall">${arr.slice(-24).reverse().map(t=>`<div class="note" style="--rot:${rot()}">${esc(t)}</div>`).join("")}</div>` : `<p class="muted">아직 비어 있어요. 첫 번째 주인공이 되어 주세요!</p>`;
+
+/* 결과 창: 답을 고르면 화면 위에 띄워서, 폰에서도 '다음' 버튼이 바로 보이게 */
+function closeSheet(){ $$(".sheet").forEach(x=>x.remove()); }
+function sheet(html){
+  closeSheet();
+  const d=document.createElement("div"); d.className="sheet";
+  d.innerHTML=`<div class="card pop">${html}</div>`;
+  document.body.appendChild(d); return d;
+}
+
+/* 객관식 미니 퀴즈: 문제 화면 + 결과 패널 + 한 번만 답하기. keep:true면 보기 순서 유지 */
+function miniQuiz(el, title, items, done){
+  let k=0, score=0;
+  const ask=()=>{
+    if(k>=items.length) return done(score);
+    const it=items[k], base=it.o.map((t,j)=>[t,j===it.a]), opts=it.keep?base:shuffle(base);
+    el.innerHTML=`<div class="hero"><p style="margin:0 0 4px;opacity:.85">${esc(title)} · ${k+1}/${items.length}${it.lv?" · "+"★".repeat(it.lv):""}</p><h2 style="font-size:19px;line-height:1.45">${esc(it.q)}</h2></div>
+      ${it.snip?`<pre class="snip">${esc(it.snip)}</pre>`:""}
+      ${opts.map((x,j)=>`<button class="opt" data-j="${j}">${esc(x[0])}</button>`).join("")}`;
+    let answered=false;
+    $$("[data-j]",el).forEach(b=>b.onclick=()=>{
+      if(answered) return; answered=true;
+      const ok=opts[+b.dataset.j][1]; if(ok) score++;
+      $$("[data-j]",el).forEach((x,j)=>{ if(opts[j][1]) x.classList.add("ok"); }); if(!ok) b.classList.add("no");
+      const sh=sheet(`<h3>${ok?"정답! 🎉":"아쉬워요 · 정답은 "+esc(it.o[it.a])}</h3><p style="margin:0 0 12px">${esc(it.why)}</p><button class="big" id="n">${k<items.length-1?"다음 →":"결과 보기"}</button>`);
+      $("#n",sh).onclick=()=>{ closeSheet(); k++; ask(); };
+    });
+  };
+  ask();
+}
+
+/* 운영자 초기화 (두 번 눌러야 지워짐) */
+function opPanel(prefix, tip){
+  return `<details class="op"><summary>운영자 메뉴</summary>
+    <div class="tip" style="margin-top:8px">${tip}</div>
+    <button class="reset" data-reset="${prefix}">이 체험 기록 초기화</button></details>`;
+}
+document.addEventListener("click", e=>{
+  const b = e.target.closest("[data-reset]"); if(!b) return;
+  if(b.dataset.armed){ store.clear(b.dataset.reset); toast("초기화했어요"); route(); }
+  else { b.dataset.armed="1"; b.textContent="한 번 더 누르면 초기화"; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.armed; b.textContent="이 체험 기록 초기화"; } },3000); }
+});
+
+/* ======================================================
+   체험 9개
+   ====================================================== */
+const G = {};
+
+G.clab = {
+  name:"C-Lab", emoji:"🚀", color:"#c2255c", sub:"C-Lab STORY · 시장을 읽고 고르는 3년 전략 시뮬레이션",
+  TEAMS:["N","M","L","K","J","I","Q","P"],
+  stat(){ return `창업가 ${store.get("clab.v3C",[]).length}명 · 삼성 ${store.get("clab.v3S",[]).length}명 플레이`; },
+
+  /* 사업 능력치 7 (창업가가 1억을 나누는 곳) */
+  ST:[["rnd","🔬","기술·R&D","연구개발, 핵심 성능"],["prod","🏭","제품·양산","시제품, 품질, 생산"],["mkt","📣","고객·영업","첫 고객 찾기, 마케팅"],["team","👥","인재·팀","채용, 팀 유지"],["ip","📜","특허·인증","특허, 식약처·안전 인증"],["glob","🌏","글로벌","해외 전시, 현지화"],["cash","💰","비상금","위기 때 버틸 현금"]],
+
+  /* 사업 분류: 능력치 분배와 가중치가 가장 맞는 분류로 정해짐. reps = 실제 C-Lab 기업 (보도 기준) */
+  TYPES:[
+    {id:"deep",e:"🧪",n:"AI·신소재 딥테크",w:{rnd:3,team:1.5,ip:.5},d:"연구 역량으로 새 소재·기술을 찾아내는 회사",reps:[["나노포지AI","AI로 신소재 조성을 찾는 KAIST 출신 팀","146억 시드 투자 · 삼성 생산기술연구소와 3개월 만에 소재 후보 약 140만 개 → 3개"]]},
+    {id:"b2b",e:"📈",n:"AI 소프트웨어 (기업 고객)",w:{mkt:2.5,rnd:1.5,team:.5,cash:.5},d:"기업 고객의 문제를 AI 소프트웨어로 푸는 회사",reps:[["피아스페이스","영상과 언어를 함께 보는 AI 분석 (대구)","삼성을 고객으로 검증 → 연매출 예상치 전년 대비 30배"],["더디멘션컴퍼니","CAD 도면을 AI가 읽는 코드로 변환","설계 속도 최대 100배 (회사 설명)"]]},
+    {id:"robot",e:"🤖",n:"로봇·하드웨어",w:{prod:3,rnd:1.5,team:1},d:"직접 만든 기계로 사람의 일을 돕는 회사",reps:[["컨피그인텔리전스","사람 손동작 영상 → 로봇 학습 데이터","누적 500억 투자 · 삼성과 로봇 손 제어 공동 개발"],["리보디스","가벼운 웨어러블 로봇 (무릎 한쪽 약 325g)","하드웨어 경량화로 2026 데모데이 무대에"]]},
+    {id:"health",e:"🩺",n:"디지털 헬스케어",w:{ip:3,rnd:1.5,glob:.5},d:"건강 데이터를 기술로 다루는 회사. 인증이 관건",reps:[["닥터스바이오텍","스마트폰 마이크로 호흡음을 재는 청진 기술","27만 건 임상 데이터 · 식약처·FDA 인허가 도전"],["랜식","음식 사진 + 연속혈당 데이터로 식후 혈당 예측","VivaTech 파리 삼성관 전시"]]},
+    {id:"sensor",e:"🖐️",n:"센서·부품 (소부장)",w:{rnd:2,ip:2,prod:1},d:"반도체·전자 제품에 들어가는 핵심 부품을 만드는 회사",reps:[["마이다스HNT","사람 피부처럼 느끼는 E-Skin 촉각 센서","2027 제품화 · 2028 본격 판매 목표"]]},
+    {id:"consumer",e:"🌸",n:"스마트홈·소비자 기기",w:{glob:2.5,prod:1.5,mkt:1.5},d:"소비자가 직접 쓰는 기기를 세계에 파는 회사",reps:[["딥센트","향기 캡슐 20종 중 4개를 골라 조합하는 디바이스","CES 2026 스마트홈 부문 혁신상"]]},
+    {id:"esg",e:"♻️",n:"친환경·ESG 테크",w:{prod:2,rnd:1.5,glob:1},d:"환경 문제를 측정하고 줄이는 기술 회사",reps:[["리플라","플라스틱 성분 비율 분석기 '퓨리체커' (경북)","CES 2026 혁신상 · 지역 거점 출신"]]}
+  ],
+
+  IND:{deep:[1.1,"연구 기간이 길어 같은 가치도 더 어려워요"],sensor:[1.1,"양산 설비가 커서 진입이 어려워요"],health:[1.2,"인허가가 길고 까다로운 규제 산업"],esg:[1.1,"시장이 막 열리는 초기 산업"],robot:[1.0,"하드웨어 평균 난이도"],b2b:[0.9,"소프트웨어는 빨리 크는 게 기본"],consumer:[0.9,"소비자 시장은 경쟁이 치열해 기준이 높아요"]},
+  PRESET:[["⚖️ 균형형",{rnd:2,prod:2,mkt:2,team:1,ip:1,glob:1,cash:1}],["🔬 기술형",{rnd:4,ip:2,team:2,prod:1,cash:1}],["📣 시장형",{mkt:4,glob:2,prod:2,cash:2}],["🛡️ 안정형",{cash:3,team:2,rnd:2,mkt:2,ip:1}]],
+  /* 가치 → 투자 단계 */
+  STAGE(v){ return v>=1000?["🦄","예비유니콘","기업가치 1,000억 이상"]:v>=600?["🚀","시리즈 C","글로벌 확장 단계"]:v>=200?["📈","시리즈 B","사업을 키우는 단계"]:v>=50?["🌱","시리즈 A","제품이 시장에서 통한 단계"]:["🌰","시드","아직 가능성을 증명하는 단계"]; },
+
+  GLOSS:[["PoC","기술검증. '실제로 써 보니 되는지' 고객과 함께 시험해 보는 것. C-Lab에선 삼성 사업부가 첫 고객이 되어 줘요."],["지분","회사의 소유권 비율. C-Lab은 지원금을 주면서도 지분을 가져가지 않아요."],["시드 → 시리즈 A·B·C","스타트업 투자 단계. 시드(가능성) → A(제품이 통함) → B(키우기) → C(크게 확장). 뒤로 갈수록 기업가치가 커요."],["예비유니콘","기업가치 1,000억 원 이상인 스타트업. (유니콘 = 1조 원 이상)"],["피벗","사업 방향을 바꾸는 것. 실패가 아니라 방향 수정이에요."],["엑시트","창업자·투자자가 회사를 팔거나 상장해 투자금을 회수하는 것."],["데모데이","육성 기간이 끝나고 투자자 앞에서 성과를 발표하는 날."],["C랩 패밀리","C-Lab 졸업 뒤에도 삼성과 투자·협력이 이어지는 네트워크."]],
+
+  /* 삼성 담당자 루트: 올해 회사 전략 + 후보 6곳 (가상) */
+  THEMES:[{id:"chip",e:"💾",n:"AI 반도체 경쟁력 강화",fit:["deep","sensor","b2b"],d:"반도체·AI 쪽 기술을 먼저 확보하고 싶어요"},{id:"local",e:"🗺️",n:"지역 균형 · 상생",fit:["b2b","esg","robot"],d:"서울 밖 스타트업과 함께 크는 모습을 보여 주고 싶어요"},{id:"life",e:"💚",n:"헬스케어 · ESG 신사업",fit:["health","esg","consumer"],d:"사람과 환경을 위한 새 사업을 찾고 있어요"}],
+  CANDS:[
+    {n:"몰큘라이트",t:"deep",line:"AI로 반도체 공정용 신소재를 찾아요",need:"poc",s:[3,1,2],risk:"아직 연구실 단계"},
+    {n:"센스스킨",t:"sensor",line:"사람 피부처럼 느끼는 촉각 센서 부품",need:"money",s:[3,2,1],risk:"양산 설비에 돈이 많이 들어요"},
+    {n:"비전톡 (대구)",t:"b2b",line:"CCTV 영상을 말로 검색하는 AI",need:"poc",s:[2,3,2],risk:"비슷한 경쟁사가 많아요"},
+    {n:"숨결케어",t:"health",line:"스마트폰으로 아이 호흡음을 재는 앱",need:"mentor",s:[2,2,3],risk:"의료 인증이 오래 걸려요"},
+    {n:"리사이클랩 (경북)",t:"esg",line:"플라스틱 성분을 바로 재는 휴대용 분석기",need:"ces",s:[2,2,2],risk:"시장이 아직 작아요"},
+    {n:"핸드런",t:"robot",line:"사람 손동작으로 로봇을 가르치는 데이터",need:"money",s:[2,3,3],risk:"데이터 수집 비용이 커요"}
+  ],
+  SUPS:[["money","💰","추가 자금","돈이 부족한 회사에"],["mentor","🧑‍🏫","임직원 멘토","방향·인증이 막힌 회사에"],["poc","🤝","사업부 PoC","첫 고객이 필요한 회사에"],["ces","🌏","CES 전시","해외에 알려야 하는 회사에"]],
+
+  /* ---------- 등장인물 (오리지널 캐릭터) ---------- */
+  CH:{
+    harin:{n:"하린",r:"공동창업자 · CTO",hair:"#6b4bd6",hair2:"#8d72e6",cloth:"#ff8fab",style:"pony"},
+    seoyeon:{n:"서연",r:"삼성 C-Lab 매니저",hair:"#2b2f4a",hair2:"#454b70",cloth:"#1f4fd8",style:"bun",badge:true},
+    park:{n:"박 심사역",r:"VC 투자자",hair:"#3b3b3b",hair2:"#555",cloth:"#344054",style:"short",glasses:true}
+  },
+  BG:{
+    dawn:["linear-gradient(180deg,#ffd6e0 0%,#ffe9c7 55%,#fff6e8 100%)","🏢 ☕ 💻"],
+    lab:["linear-gradient(180deg,#d7ecff 0%,#eef6ff 60%,#ffffff 100%)","🧪 🔬 📐"],
+    samsung:["linear-gradient(180deg,#1f4fd8 0%,#5b8cff 55%,#dfe9ff 100%)","🏢 🔷 🌳"],
+    stage:["radial-gradient(circle at 50% 30%,#fff3b0 0%,#7a2e8c 55%,#1d1033 100%)","🎤 ✨ 👏"],
+    crisis:["linear-gradient(180deg,#3b0a17 0%,#7a1630 60%,#2b0710 100%)","⚡ 💸 ⏰"],
+    night:["linear-gradient(180deg,#0b1d4d 0%,#3c2a7a 60%,#ff9a8b 100%)","🌃 ✈️ 🌏"],
+    title:["linear-gradient(160deg,#c2255c 0%,#7048e8 60%,#1f4fd8 100%)","🚀 ✨ 🦄"]
+  },
+  ENDS:{
+    uni:["★","유니콘을 향해","예비유니콘 달성! 하린: \"우리가… 해냈어요!\""],
+    c:["A","세계로 가는 로켓","시리즈 C. 이제 무대는 세계예요."],
+    b:["B","성장 궤도","시리즈 B. 회사가 제 궤도에 올랐어요."],
+    a:["C","첫 번째 증명","시리즈 A. 시장이 우리를 알아봤어요."],
+    seed:["D","다시, 차고에서","시드 단계. 그래도 배운 건 남았어요."],
+    exit:["E","더 큰 무대로","엑시트. 팀과 기술이 더 큰 회사로."],
+    s1:["S★","전설의 액셀러레이터","서연: \"선배인 저보다 낫네요!\""],
+    s2:["S1","믿음직한 파트너","스타트업들이 먼저 찾는 담당자."],
+    s3:["S2","성장하는 담당자","다음 기수는 더 잘할 수 있어요."]
+  },
+
+  mount(el){
+    const self=this;
+    let team="";
+    const typeOf = id => self.TYPES.find(t=>t.id===id);
+    const pct = p => Math.round(Math.max(.1,Math.min(.95,p))*100);
+    const roll = p => Math.random() < Math.max(.1,Math.min(.95,p));
+    const won = v => v>=10000 ? (v/10000).toFixed(1)+"조" : Math.round(v).toLocaleString()+"억";
+
+    /* ---------- 캐릭터 그리기 (SVG) ---------- */
+    const chara = (id, mood) => {
+      const c=self.CH[id]; if(!c) return "";
+      const skin="#ffe3d3", ey="#2b2140";
+      const eyes = mood==="joy" ? `<path d="M70 118 q10 -12 20 0" stroke="${ey}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M110 118 q10 -12 20 0" stroke="${ey}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+        : `<ellipse cx="80" cy="116" rx="${mood==="surprise"?10:9}" ry="${mood==="surprise"?14:12}" fill="${ey}"/><ellipse cx="120" cy="116" rx="${mood==="surprise"?10:9}" ry="${mood==="surprise"?14:12}" fill="${ey}"/>
+           <circle cx="83" cy="111" r="3.5" fill="#fff"/><circle cx="123" cy="111" r="3.5" fill="#fff"/><circle cx="77" cy="121" r="1.8" fill="#fff" opacity=".8"/><circle cx="117" cy="121" r="1.8" fill="#fff" opacity=".8"/>`;
+      const brows = mood==="worry" ? `<path d="M68 98 l20 6" stroke="${c.hair}" stroke-width="4" stroke-linecap="round"/><path d="M132 98 l-20 6" stroke="${c.hair}" stroke-width="4" stroke-linecap="round"/>`
+        : mood==="serious" ? `<path d="M68 101 l20 -3" stroke="${c.hair}" stroke-width="4" stroke-linecap="round"/><path d="M132 101 l-20 -3" stroke="${c.hair}" stroke-width="4" stroke-linecap="round"/>`
+        : `<path d="M69 99 q10 -6 20 0" stroke="${c.hair}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M111 99 q10 -6 20 0" stroke="${c.hair}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+      const mouth = mood==="joy" ? `<path d="M88 140 q12 14 24 0 z" fill="#e0526e"/>`
+        : mood==="smile" ? `<path d="M90 140 q10 9 20 0" stroke="#c23d5a" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+        : mood==="surprise" ? `<ellipse cx="100" cy="143" rx="6" ry="7" fill="#c23d5a"/>`
+        : mood==="worry" ? `<path d="M90 144 q5 -5 10 0 q5 5 10 0" stroke="#c23d5a" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        : `<path d="M92 142 h16" stroke="#c23d5a" stroke-width="3.5" stroke-linecap="round"/>`;
+      const back = c.style==="pony" ? `<path d="M150 80 q40 40 18 120 q-14 -40 -30 -60 z" fill="${c.hair}"/>`
+        : c.style==="bun" ? `<circle cx="100" cy="38" r="22" fill="${c.hair}"/>` : "";
+      const bangs = c.style==="short" ? `<path d="M46 108 q0 -72 54 -72 q56 0 56 72 q-10 -34 -40 -40 q-30 8 -70 40 z" fill="${c.hair}"/>`
+        : `<path d="M44 120 q-4 -84 56 -84 q62 0 58 84 q-8 -30 -22 -42 q-8 22 -30 24 q6 -14 2 -26 q-20 26 -48 30 q8 -10 6 -22 q-14 14 -22 36 z" fill="${c.hair}"/><path d="M70 48 q20 -10 40 -4" stroke="${c.hair2}" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>`;
+      const side = c.style==="short" ? "" : `<path d="M46 110 q-6 50 6 74 l14 -6 q-8 -30 -4 -66 z" fill="${c.hair}"/><path d="M154 110 q6 50 -6 74 l-14 -6 q8 -30 4 -66 z" fill="${c.hair}"/>`;
+      const body = c.style==="short"
+        ? `<path d="M40 260 q4 -62 60 -66 q56 4 60 66 z" fill="${c.cloth}"/><path d="M86 196 l14 26 l14 -26" fill="#fff"/><path d="M96 204 l4 40 l4 -40 z" fill="#c2255c"/>`
+        : c.badge ? `<path d="M40 260 q4 -62 60 -66 q56 4 60 66 z" fill="${c.cloth}"/><path d="M82 196 l18 30 l18 -30" fill="#fff"/><path d="M84 198 q16 46 16 46 q0 0 16 -46" stroke="#5b8cff" stroke-width="3" fill="none"/><rect x="88" y="236" width="24" height="18" rx="3" fill="#fff" stroke="#5b8cff" stroke-width="2"/>`
+        : `<path d="M40 260 q4 -62 60 -66 q56 4 60 66 z" fill="${c.cloth}"/><path d="M78 196 q22 22 44 0" stroke="#fff" stroke-width="6" fill="none"/><path d="M92 214 v30 M108 214 v30" stroke="#fff" stroke-width="3"/>`;
+      const glasses = c.glasses ? `<g stroke="#222" stroke-width="3" fill="none"><circle cx="80" cy="116" r="15"/><circle cx="120" cy="116" r="15"/><path d="M95 116 h10"/></g>` : "";
+      return `<svg viewBox="0 0 200 260" class="vn-svg">${back}${body}<rect x="88" y="168" width="24" height="30" fill="${skin}"/>${side}
+        <ellipse cx="100" cy="118" rx="54" ry="58" fill="${skin}"/>
+        <ellipse cx="72" cy="134" rx="9" ry="5" fill="#ffb3c1" opacity=".7"/><ellipse cx="128" cy="134" rx="9" ry="5" fill="#ffb3c1" opacity=".7"/>
+        ${eyes}${brows}${mouth}${glasses}${bangs}</svg>`;
+    };
+
+    /* ---------- 비주얼노벨 엔진 ---------- */
+    let hud=null; /* {ch,v,stats} */
+    let TM=null, lastPT="";
+    const SEC=40;
+    const until = s => Date.now()+s*1000;
+    const timerHTML = () => `<div class="vn-timer"><span>⏱ <b id="tsec">${SEC}</b>초</span><div class="tb"><i id="tbar"></i></div></div>`;
+    const runTimer = (deadline, onEnd) => {
+      clearInterval(TM);
+      const tick = () => { const bb=$("#tbar",el), s=$("#tsec",el); if(!bb||!s){ clearInterval(TM); return; }
+        const left=Math.max(0,Math.ceil((deadline-Date.now())/1000)); s.textContent=left; bb.style.width=(left/SEC*100)+"%"; bb.parentNode.parentNode.classList.toggle("hot",left<=10);
+        if(left<=0){ clearInterval(TM); onEnd(); } };
+      tick(); TM=setInterval(tick,250);
+    };
+    const grade = s => s>=85?["S","#c2255c"]:s>=70?["A","#7048e8"]:s>=55?["B","#1f4fd8"]:s>=40?["C","#0b7285"]:["D","#667085"];
+    const clamp = (x,a,c) => Math.max(a,Math.min(c,x));
+    const scoreRows = (rows,color) => rows.map(r=>`<div class="vn-score"><div><b>${r[0]}</b><small>${r[3]}</small></div><div class="tb"><i style="width:${r[1]/r[2]*100}%;${color?`background:${color}`:""}"></i></div><b>${r[1]}/${r[2]}</b></div>`).join("");
+    const frame = (o) => {
+      clearInterval(TM);
+      const bg=self.BG[o.bg||"dawn"], c=self.CH[o.who];
+      el.innerHTML = `<div class="vn">
+        ${hud?`<div class="vn-hud"><span>🗓 ${hud.ch}</span><span>${hud.lbl||"💎 가치"} <b>${hud.val}</b></span>${hud.stats?`<button id="hudst">📊 능력치</button>`:""}<button id="hudgl">📖</button></div>`:""}
+        <div class="vn-stage" style="background:${bg[0]}"><div class="vn-deco">${bg[1]}</div>${o.big?`<div class="vn-big">${o.big}</div>`:""}
+          ${c?`<div class="vn-char ${o.small?"small":""} pop">${chara(o.who,o.mood||"normal")}</div>`:""}</div>
+        <div class="vn-box">${c?`<div class="vn-name">${c.n} <small>${c.r}</small></div>`:o.sys?`<div class="vn-name sys">${o.sys}</div>`:""}
+          <div class="vn-text" id="vtx"></div><div class="vn-next" id="vnx">▼</div></div>
+        <div class="vn-under" id="vun"></div></div>`;
+      if(hud&&hud.stats) $("#hudst",el).onclick=()=>{ const sh=sheet(`<h3>📊 우리 회사 능력치</h3>${self.ST.map(x=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><b style="flex:0 0 96px;font-size:14px">${x[1]} ${x[2]}</b><div style="display:flex;gap:3px;flex:1">${[0,1,2,3,4,5,6].map(i=>`<i style="flex:1;height:14px;border-radius:4px;background:${i<hud.stats[x[0]]?"#c2255c":"#eef0f3"}"></i>`).join("")}</div><b>${hud.stats[x[0]]}</b></div>`).join("")}<button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
+      if(hud) $("#hudgl",el).onclick=gloss;
+    };
+    let typing=null;
+    const typeText = (txt, done) => {
+      const box=$("#vtx",el); if(!box) return; let i=0; clearInterval(typing);
+      const plain=txt.replace(/<[^>]+>/g,"");
+      if(plain.length<2){ box.innerHTML=txt; return done&&done(); }
+      typing=setInterval(()=>{ i+=2; if(i>=plain.length){ clearInterval(typing); typing=null; box.innerHTML=txt; done&&done(); return; } box.textContent=plain.slice(0,i); },22);
+      return ()=>{ if(typing){ clearInterval(typing); typing=null; box.innerHTML=txt; done&&done(); return true; } return false; };
+    };
+    /* 대사 여러 줄: 탭하면 다음 줄 */
+    const talk = (lines, done) => {
+      let k=0;
+      const show = () => {
+        if(k>=lines.length) return done();
+        const L=lines[k]; frame(L);
+        $("#vnx",el).style.visibility="hidden";
+        const fin=typeText(L.t,()=>{ const n=$("#vnx",el); if(n) n.style.visibility="visible"; });
+        const adv=()=>{ if(fin&&fin()) return; k++; show(); };
+        $(".vn-stage",el).onclick=adv; $(".vn-box",el).onclick=adv;
+        $("#vun",el).innerHTML=`<div class="vn-ctl"><span class="muted">화면을 누르면 다음 ▶</span><button class="vn-skip" id="skp">⏩ 대화 넘기기</button></div>`;
+        $("#skp",el).onclick=e=>{ e.stopPropagation(); clearInterval(typing); typing=null; k=lines.length; done(); };
+      };
+      show();
+    };
+    /* 선택지 */
+    const ask = (L, opts) => {
+      frame(L); $("#vnx",el).style.visibility="hidden";
+      $("#vun",el).innerHTML=`${L.help?`<details class="vn-help"><summary>❓ 어떻게 고르면 돼요?</summary><p>${L.help}</p></details>`:""}<div class="vn-choices">${opts.map((o,i)=>`<button class="vn-ch" data-i="${i}" ${o.dis?"disabled":""} ${o.fav?'data-f="1"':""}><b>${o.label}</b>${o.sub?`<small>${o.sub}</small>`:""}</button>`).join("")}</div>`;
+      typeText(L.t);
+      let done=false;
+      $$(".vn-ch",el).forEach(b=>b.onclick=()=>{ if(done||b.disabled) return; done=true; opts[+b.dataset.i].go(); });
+    };
+    /* 입력·선택 패널 */
+    const panel = (L, html, bind, dl, onEnd) => {
+      frame({...L,small:true}); $("#vnx",el).style.visibility="hidden";
+      $("#vun",el).innerHTML=`${dl?timerHTML():""}<div class="vn-panel">${html}</div>`;
+      if(L.t===lastPT) $("#vtx",el).innerHTML=L.t; else typeText(L.t);
+      lastPT=L.t; bind(); if(dl) runTimer(dl,onEnd);
+    };
+    /* 40초 선택: mk = 시장 상황 카드 HTML, auto = 시간 초과 때 고를 번호 */
+    const askT = (L, opts, mk) => {
+      ask(L, opts);
+      $("#vun",el).insertAdjacentHTML("afterbegin", timerHTML()+(mk||""));
+      let auto=opts.findIndex(o=>o.sure&&!o.dis); if(auto<0) auto=opts.findIndex(o=>!o.dis);
+      runTimer(until(SEC), ()=>{ const bt=$$(".vn-ch",el)[auto]; toast("⏱ 시간 초과! 가장 안전한 선택으로 진행했어요"); if(bt) bt.click(); });
+    };
+    const mkCard = (txt, extra) => `<div class="vn-mk"><b>📰 지금 시장은</b><p>${txt}</p>${extra?`<small>${extra}</small>`:""}</div>`;
+    const chapter = (no, title, sub, bg, next) => {
+      el.innerHTML=`<div class="vn"><div class="vn-chapter" style="background:linear-gradient(rgba(20,10,40,.55),rgba(20,10,40,.55)),${self.BG[bg][0]}"><div class="vn-chno">${no}</div><div class="vn-chti">${title}</div><div class="vn-chsub">${sub}</div><div class="muted" style="color:#fff;opacity:.8;margin-top:18px">화면을 누르세요 ▶</div></div></div>`;
+      const go=()=>{ clearTimeout(tm); next(); }; const tm=setTimeout(go,2200);
+      $(".vn-chapter",el).onclick=go;
+    };
+    const gloss = () => { const sh=sheet(`<h3>📖 용어 풀이</h3>${self.GLOSS.map(g=>`<p style="margin:8px 0"><b>${g[0]}</b><br><span class="muted" style="font-size:14px">${g[1]}</span></p>`).join("")}<button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
+    const teamChips = () => `<p class="muted" style="margin:0 0 6px">어느 팀이세요? (랭킹에 표시 · 선택)</p><div style="display:flex;flex-wrap:wrap;gap:6px">${self.TEAMS.map(t=>`<button class="pill" data-t="${t}" style="font-size:15px;padding:7px 12px;cursor:pointer;${team===t?"background:var(--c);color:#fff;border-color:var(--c)":""}">${t}팀</button>`).join("")}<button class="pill" data-t="" style="font-size:14px;padding:7px 11px;cursor:pointer;${team===""?"background:var(--c);color:#fff;border-color:var(--c)":""}">개인</button></div>`;
+    const bindTeam = () => $$("[data-t]",el).forEach(b=>b.onclick=()=>{ team=b.dataset.t; $$("[data-t]",el).forEach(x=>{ const on=x.dataset.t===team; x.style.background=on?"var(--c)":""; x.style.color=on?"#fff":""; x.style.borderColor=on?"var(--c)":""; }); });
+    const rankCard = (which, me) => {
+      const C=[...store.get("clab.v3C",[])].sort((x,y)=>y.sc-x.sc||y.v-x.v), S=[...store.get("clab.v3S",[])].sort((x,y)=>y.sc-x.sc);
+      const rowC=(r,k)=>`<div class="lg-rank ${r.id===me?"me":""}"><b>${["🥇","🥈","🥉"][k]||(k+1)+"."}</b><span><b>${esc(r.name)}</b>${r.team?` · ${r.team}팀`:""}<br><small>${r.te} ${esc(r.tn)} · ${won(r.v)} · ${r.st}</small></span><b>${r.sc}점 <small style="color:${grade(r.sc)[1]}">${grade(r.sc)[0]}</small></b></div>`;
+      const rowS=(r,k)=>`<div class="lg-rank ${r.id===me?"me":""}"><b>${["🥇","🥈","🥉"][k]||(k+1)+"."}</b><span><b>${r.team?r.team+"팀":"개인"}</b> 담당자<br><small>포트폴리오 ${won(r.v)} · PoC ${r.poc}</small></span><b>${r.sc}점 <small style="color:${grade(r.sc)[1]}">${grade(r.sc)[0]}</small></b></div>`;
+      const c=C.length?`<div class="card"><h3>🏆 창업가 랭킹 <span class="muted" style="font-weight:500;font-size:13px">종합 점수 순</span></h3>${C.slice(0,8).map(rowC).join("")}</div>`:"";
+      const s=S.length?`<div class="card"><h3>🏆 삼성 담당자 랭킹 <span class="muted" style="font-weight:500;font-size:13px">종합 점수 순</span></h3>${S.slice(0,8).map(rowS).join("")}</div>`:"";
+      return which==="c"?c:which==="s"?s:c+s;
+    };
+
+    /* ---------- 타이틀 ---------- */
+    const menu = () => {
+      hud=null; clearInterval(typing); clearInterval(TM);
+      const c1=[...store.get("clab.v3C",[])].sort((x,y)=>y.sc-x.sc||y.v-x.v)[0], s1=[...store.get("clab.v3S",[])].sort((x,y)=>y.sc-x.sc)[0];
+      const king=(lab,r,txt)=>`<div class="vn-king"><span>👑 ${lab}</span>${r?`<b>${txt}</b><em style="background:${grade(r.sc)[1]}">${grade(r.sc)[0]} ${r.sc}점</em>`:`<i>아직 없어요 · 첫 1등에 도전!</i>`}</div>`;
+      el.innerHTML = `<div class="vn"><div class="vn-title" style="background:${self.BG.title[0]}">
+          <div class="vn-tsub">Samsung C-Lab Simulation</div><div class="vn-tmain">C-Lab STORY</div><div class="vn-ttag">~ 3년의 약속 ~</div>
+          <div class="vn-tchars"><div>${chara("harin","smile")}</div><div>${chara("seoyeon","smile")}</div></div>
+          <button class="vn-tbtn" id="new">▶ 새 게임 시작</button>
+          <div class="vn-tsmall"><button id="rk">🏆 랭킹</button><button id="gl">📖 용어</button><button id="ab">💡 C-Lab이란?</button></div>
+          <div class="vn-kings"><div class="vn-ktitle">지금 1등</div>
+            ${king("창업가",c1,c1?`${esc(c1.name)}${c1.team?` <small>${c1.team}팀</small>`:""}`:"")}
+            ${king("삼성 담당자",s1,s1?`${s1.team?s1.team+"팀":"개인"} <small>포트폴리오 ${s1?won(s1.v):""}</small>`:"")}</div></div></div>
+        <div class="card" style="margin-top:12px"><h3>🧭 이렇게 해요 <span class="muted" style="font-weight:500;font-size:13px">약 4분</span></h3>
+          <p style="margin:0 0 4px">① 함께할 사람(입장) 고르기 → ② 매번 <b>📰 시장 상황</b>을 읽고 선택 (각 <b>40초</b>) → ③ 엔딩·기업가치·<b>100점 종합 평가</b> → ④ 오늘의 랭킹</p>
+          <p class="muted" style="margin:0">정답은 시장 상황 속에 숨어 있어요. 40초가 지나면 가장 안전한 선택으로 자동 진행돼요. 대화는 화면을 누르거나 ⏩로 넘겨요.</p></div>
+        ${opPanel("clab.","팀이 상의해서 한 사람이 화면을 눌러요. 랭킹·1등 기록은 이 기기에만 쌓여요. 하루 시작 전에만 초기화하세요.")}`;
+      $("#new",el).onclick=pickRole; $("#gl",el).onclick=gloss;
+      $("#rk",el).onclick=()=>{ const sh=sheet(`${rankCard("both")||'<p class="muted">아직 기록이 없어요. 첫 번째 주인공이 되어 주세요!</p>'}<button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
+      $("#ab",el).onclick=()=>{ const sh=sheet(`<h3>💡 C-Lab 30초 설명</h3>
+        <p style="margin:0 0 8px">삼성전자가 2012년부터 해 온 <b>창업 지원 프로그램</b>. 직원 아이디어는 사내벤처(<b>Inside</b>), 회사 밖 스타트업은 육성(<b>Outside</b>, 2018~). <b>지분은 안 가져가요.</b></p>
+        <p style="margin:0 0 8px">🎁 최대 1억 · 사무공간 · 임직원 멘토 · <b>사업부 PoC</b> · 특허 개방 · CES 무대</p>
+        <p style="margin:0 0 12px">📊 누적 1,000곳 · 8기 30곳 중 15곳이 삼성 사업부와 기술검증 · CES 2026 혁신상 17개 ('26.11)</p>
+        <button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
+    };
+
+    const pickRole = () => {
+      hud=null;
+      frame({bg:"title",sys:"누구와 함께할까요?"});
+      $("#vnx",el).style.visibility="hidden";
+      $(".vn-stage",el).innerHTML=`<div class="vn-pick"><button id="rc"><div class="pk-c">${chara("harin","joy")}</div><b>🧑‍💼 스타트업 창업가</b><small>공동창업자 하린과 회사를 세워요</small></button><button id="rs"><div class="pk-c">${chara("seoyeon","smile")}</div><b>🏢 삼성 C-Lab 담당자</b><small>선배 매니저 서연과 스타트업을 키워요</small></button></div>`;
+      typeText("창업가가 되어 회사를 키울까요, 삼성 담당자가 되어 스타트업을 뽑고 도울까요? 위에서 골라 주세요.");
+      $("#vun",el).innerHTML=`<div class="vn-ctl"><button class="vn-skip" id="bk">← 타이틀로</button></div>`;
+      $("#rc",el).onclick=founder; $("#rs",el).onclick=samsung; $("#bk",el).onclick=menu;
+    };
+
+    /* =====================================================
+       🧑‍💼 창업가 루트
+       ===================================================== */
+    const founder = () => {
+      const keys=self.ST.map(x=>x[0]);
+      const S={}; keys.forEach(k=>S[k]=0);
+      let type=null, name="", v=30, clab=false, poc=false, log=[], t=0, mkHit=0, aDL=null, nDL=null;
+      const used=()=>keys.reduce((a,k)=>a+S[k],0);
+      const H = ch => { hud={ch,val:won(v),stats:S}; };
+
+      const intro = () => { hud=null; talk([
+        {bg:"dawn",who:"harin",mood:"joy",t:"대표님! 드디어 우리 회사를 세우는 날이에요!"},
+        {bg:"dawn",who:"harin",mood:"smile",t:"저는 공동창업자 하린이에요. 기술은 제가 맡을게요. 앞으로 3년, 잘 부탁드려요!"},
+        {bg:"dawn",who:"harin",mood:"serious",t:"지금 통장엔 딱 <b>1억</b>. 이 돈을 어디에 쓰느냐에 따라 우리가 <b>어떤 회사</b>가 될지 정해져요."}
+      ], alloc); };
+
+      const alloc = () => {
+        hud=null; if(!aDL) aDL=until(SEC);
+        const left=10-used();
+        panel({bg:"dawn",who:"harin",mood:left?"smile":"joy",t:left?`<b>추천 조합</b>을 누르거나, 1천만 원 × 10장을 직접 나눠 주세요. (남은 돈 <b>${left*1000}만 원</b>)`:"다 나눴어요! 아래 버튼을 눌러 주세요."},
+          `<div class="vn-presets">${self.PRESET.map((p,i)=>`<button data-pr="${i}">${p[0]}</button>`).join("")}</div>
+           ${self.ST.map(x=>`<div class="lg-stat"><div><b>${x[1]} ${x[2]}</b><small>${x[3]}</small></div>
+            <div class="stepper"><button data-m="${x[0]}" aria-label="${x[2]} 빼기">−</button><span>${S[x[0]]?S[x[0]]*1000+"만":"0"}</span><button data-p="${x[0]}" aria-label="${x[2]} 더하기">+</button></div></div>`).join("")}
+           <button class="big" id="go" style="margin-top:10px" ${left===0?"":"disabled"}>${left===0?"결정! 우리 회사는…?":`${left*1000}만 원을 더 나눠 주세요`}</button>`,
+          ()=>{
+            $$("[data-pr]",el).forEach(b=>b.onclick=()=>{ const p=self.PRESET[+b.dataset.pr][1]; keys.forEach(k=>S[k]=p[k]||0); alloc(); });
+            $$("[data-p]",el).forEach(b=>b.onclick=()=>{ const k=b.dataset.p; if(used()>=10) return toast("1억을 다 썼어요. 다른 곳에서 빼 주세요"); if(S[k]>=5) return toast("한 곳엔 최대 5천만 원이에요"); S[k]++; alloc(); });
+            $$("[data-m]",el).forEach(b=>b.onclick=()=>{ const k=b.dataset.m; if(S[k]>0){ S[k]--; alloc(); } });
+            $("#go",el).onclick=()=>{ if(used()===10){ clearInterval(TM); aDL=null; reveal(); } };
+          }, aDL, ()=>{ toast("⏱ 시간 초과! 균형형으로 시작해요"); const p=self.PRESET[0][1]; keys.forEach(k=>S[k]=p[k]||0); aDL=null; reveal(); });
+      };
+
+      const reveal = () => {
+        const sc=self.TYPES.map(T=>{ let d=0,n=0; for(const k in T.w){ d+=S[k]*T.w[k]; n+=T.w[k]*T.w[k]; } return {T,s:d/Math.sqrt(n)}; }).sort((a,b)=>b.s-a.s);
+        type=sc[0].T;
+        const top=[...keys].sort((a,b)=>S[b]-S[a]).slice(0,2).map(k=>self.ST.find(x=>x[0]===k)).filter(x=>S[x[0]]>0);
+        talk([{bg:"lab",who:"harin",mood:"surprise",big:type.e,t:`오…! 우리 회사는 <b>${type.n}</b>이네요!`},
+              {bg:"lab",who:"harin",mood:"smile",big:type.e,t:`${top.map(x=>x[2]).join("·")}에 많이 썼잖아요. ${type.d}. ${S.cash>=4?"비상금도 넉넉하니 버티기엔 자신 있어요!":"딱 우리 스타일이에요!"}`}],
+          ()=>ask({bg:"lab",who:"harin",mood:"smile",big:type.e,t:"이 분야로 갈까요?"},[
+            {label:"👍 좋아, 이걸로 가자!",go:naming},{label:"↩ 1억을 다시 나눌래",go:()=>{ aDL=null; alloc(); }}]));
+      };
+
+      const naming = () => {
+        const pre=["넥스트","블루","하이","온","퓨처","원","스마트","딥"], post={deep:["매터","랩","몰큘"],b2b:["비전","인사이트","AI"],robot:["로보틱스","핸즈","모션"],health:["케어","바이오","헬스"],sensor:["센스","칩스","웨이브"],consumer:["홈","라이프","리빙"],esg:["그린","리사이클","에코"]}[type.id];
+        const sug=shuffle(pre).slice(0,3).map((p,i)=>p+post[i%post.length]);
+        if(!nDL) nDL=until(SEC);
+        panel({bg:"dawn",who:"harin",mood:"joy",t:"마지막으로… 우리 회사 이름! 랭킹판에도 올라가요."},
+          `<input class="input" id="nm" maxlength="14" placeholder="예: ${esc(sug[0])}" value="${esc(name)}" style="font-size:18px">
+           <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px">${sug.map(s=>`<button class="pill" data-sg="${esc(s)}" style="font-size:15px;padding:7px 12px;cursor:pointer">✨ ${esc(s)}</button>`).join("")}</div>
+           ${teamChips()}<button class="big" id="go" style="margin-top:12px">🚀 창업!</button>`,
+          ()=>{ $$("[data-sg]",el).forEach(b=>b.onclick=()=>{ $("#nm",el).value=b.dataset.sg; }); bindTeam();
+            $("#go",el).onclick=()=>{ clearInterval(TM); name=$("#nm",el).value.trim()||sug[0]; H("창업"); talk([{bg:"dawn",who:"harin",mood:"joy",t:`<b>${esc(name)}</b>! 멋진 이름이에요. 자, 3년의 여정을 시작해요!`}],()=>{ t=0; turn(); }); }; },
+          nDL, ()=>{ name=($("#nm",el)&&$("#nm",el).value.trim())||sug[0]; toast("⏱ 시간 초과! 추천 이름으로 시작해요"); H("창업"); t=0; turn(); });
+      };
+
+      const CRISES=[
+        {t:"대표님… 대기업이 우리랑 비슷한 제품을 냈어요!",mk:[{t:"우리 <b>특허 출원이 막 등록</b>됐다는 소식이 왔어요.",f:0},{t:"고객들은 <b>'성능 차이'가 크면</b> 바꾸지 않겠대요.",f:1},{t:"대기업 제품은 <b>대형 고객만</b> 노린대요. 작은 고객은 비어 있어요.",f:2}],o:[{e:"📜",l:"특허로 방어하자",k:"ip",b:.3,ok:"특허 덕분에 따라 하기 어려웠어요!",no:"특허 범위가 좁아서 막지 못했어요…"},{e:"🔬",l:"기술 격차를 더 벌리자",k:"rnd",b:.25,ok:"성능 차이로 고객이 남았어요!",no:"격차를 벌리기엔 시간이 부족했어요…"},{e:"🔄",l:"틈새 고객으로 피벗하자",sure:true,okV:.95,ok:"작지만 확실한 시장을 찾았어요.",fx:{mkt:1}}]},
+        {t:"다음 투자가 미뤄져서… 잔고가 바닥이에요!",mk:[{t:"<b>3개월만 버티면</b> 투자 심사가 다시 열린대요.",f:0},{t:"서연 매니저가 <b>'C랩 패밀리 후속 투자 창구'</b>가 열렸다고 했어요.",f:1},{t:"시장 전체가 <b>1년은 어려울 거래요.</b>",f:2}],o:[{e:"💰",l:"비상금으로 버티자",k:"cash",b:.3,ok:"버티는 사이 투자가 들어왔어요!",no:"버티기엔 현금이 모자랐어요…"},{e:"🤝",l:"C랩 패밀리에 도움 요청",k:"team",b:.45,lock:()=>clab,why:"C-Lab에 선발돼야 쓸 수 있어요",ok:"삼성 쪽 후속 투자가 연결됐어요!",no:"이번엔 연결이 늦었어요…"},{e:"✂️",l:"몸집을 줄이자",sure:true,okV:.85,ok:"규모를 줄이고 핵심만 남겼어요.",fx:{cash:1}}]},
+        {t:"핵심 개발자가 이직하겠대요… 어떡하죠?",mk:[{t:"그 개발자, <b>돈보다 우리 비전</b>을 보고 합류했던 사람이에요.",f:0},{t:"요즘 <b>개발자 채용 시장이 풀렸대요.</b> 지원자가 많아요.",f:1},{t:"서연 매니저가 <b>비슷한 일을 겪은 대표들</b>을 많이 안대요.",f:2}],o:[{e:"👥",l:"스톡옵션과 비전으로 붙잡자",k:"team",b:.3,ok:"오히려 팀이 더 단단해졌어요!",no:"결국 떠났고 일정이 밀렸어요…"},{e:"📣",l:"새 인재를 공개 채용하자",k:"mkt",b:.25,ok:"더 잘 맞는 사람을 찾았어요!",no:"채용이 길어졌어요…"},{e:"🧑‍🏫",l:"서연 매니저에게 조언 구하기",k:"team",b:.45,lock:()=>clab,why:"C-Lab에 선발돼야 쓸 수 있어요",ok:"조직 운영 노하우를 배웠어요!",no:"조언은 좋았지만 늦었어요…"}]},
+        {t:"인증 심사에서 보완 요구가 나왔어요…",mk:[{t:"심사관이 <b>'데이터만 보완하면 된다'</b>고 했어요.",f:0},{t:"보완 요구가 <b>제품 설계 자체</b>를 문제 삼았어요.",f:1},{t:"해외 몇몇 나라는 <b>이 인증이 필요 없대요.</b>",f:2}],o:[{e:"📜",l:"서류와 데이터를 보완하자",k:"ip",b:.3,ok:"보완해서 통과!",no:"또 보완 요구가 왔어요…"},{e:"🔬",l:"제품을 고쳐서 다시 내자",k:"rnd",b:.25,ok:"더 좋은 제품으로 통과했어요!",no:"수정에 시간이 오래 걸렸어요…"},{e:"🌏",l:"규제가 덜한 해외부터 가자",k:"glob",b:.2,ok:"해외에서 먼저 레퍼런스를 쌓았어요!",no:"해외 규제도 만만치 않았어요…"}]}
+      ];
+      const crisis=shuffle(CRISES)[0];
+      const TURNS = () => [
+        {no:"CHAPTER 1",ch:"3개월 차",title:"C-Lab의 문을 두드리다",bg:"dawn",
+          pre:[{who:"harin",mood:"surprise",t:"대표님! 삼성 <b>C-Lab Outside</b> 모집 공고가 떴어요!"},{who:"harin",mood:"serious",t:"1년에 30곳 정도만 뽑는대요. 붙으면 1억(지분 X)이랑 사무실, 멘토까지!"}],
+          ask:{who:"harin",mood:"serious",t:"지원서에서 뭘 제일 강조할까요?",help:"선발되면 뒤에서 '삼성 사업부 PoC' 같은 특별 선택지가 열려요. 확률은 우리 능력치로 정해져요."},
+          o:[{e:"🔬",l:"\"우리 기술은 아무도 못 따라 해요\"",k:"rnd",b:.2,okV:1.5,noV:1,flag:"clab",fx:{cash:1,team:1},ok:"합격이에요!!",no:"이번엔 떨어졌어요…"},
+             {e:"📣",l:"\"벌써 써 보고 싶다는 고객이 있어요\"",k:"mkt",b:.2,okV:1.5,noV:1,flag:"clab",fx:{cash:1,team:1},ok:"합격이에요!!",no:"이번엔 떨어졌어요…"},
+             {e:"👥",l:"\"이 팀이라서 해낼 수 있어요\"",k:"team",b:.2,okV:1.5,noV:1,flag:"clab",fx:{cash:1,team:1},ok:"합격이에요!!",no:"이번엔 떨어졌어요…"}],
+          mk:[{t:"올해 심사위원 절반이 <b>엔지니어 출신</b>이래요. 기술을 깐깐하게 본대요.",f:0},{t:"올해 C-Lab은 <b>'써 보겠다는 고객이 있는 회사'</b>를 먼저 본대요.",f:1},{t:"심사 기준에서 <b>'팀의 실행력'</b> 배점이 커졌대요.",f:2}],
+          okAfter:[{who:"seoyeon",mood:"smile",bg:"samsung",t:"축하해요! C-Lab 매니저 서연이에요. 1년 동안 사무실, 멘토, 그리고 1억(지분은 안 받아요)으로 도울게요."}],
+          noAfter:[{who:"harin",mood:"worry",t:"괜찮아요, 대표님. 우리끼리도 할 수 있어요. 다음 기회도 있고요!"}]},
+        clab?
+        {no:"CHAPTER 2",ch:"6개월 차",title:"첫 고객은 삼성?",bg:"samsung",
+          pre:[{who:"seoyeon",mood:"smile",t:"대표님, 좋은 소식이에요. 메모리사업부에서 대표님 기술로 <b>PoC(기술검증)</b>를 해 보고 싶대요."},{who:"seoyeon",mood:"normal",t:"실제로 올해 8기 30곳 중 15곳이 사업부와 PoC 중이에요. 성공하면 '삼성이 첫 고객'이라는 레퍼런스가 생기죠."}],
+          ask:{who:"harin",mood:"surprise",t:"대표님, 어떻게 할까요?!",help:"PoC에 성공해야 1년 차에 '대기업 전략투자' 선택지가 열려요."},
+          mk:[{t:"사업부가 <b>이번 분기 안에</b> 검증 결과가 필요하대요. 이런 기회는 자주 안 와요.",f:0},{t:"요즘 <b>중소기업들이 비슷한 제품을 급히 찾는</b> 중이래요.",f:1},{t:"베타 고객들이 <b>'아직 버그가 많다'</b>는 피드백을 보냈어요.",f:2}],
+          o:[{e:"🤝",l:"PoC 수락! 사업부와 함께 검증",k:"prod",b:.3,okV:1.8,noV:.9,flag:"poc",fx:{mkt:2},ok:"검증 성공! 삼성이 우리의 첫 고객이에요!",no:"기준엔 못 미쳤지만 개선점을 얻었어요."},
+             {e:"🛒",l:"일반 고객에게 먼저 팔아 보자",k:"mkt",b:.3,okV:1.5,noV:.9,ok:"첫 매출이 생겼어요!",no:"고객 반응이 미지근했어요…"},
+             {e:"🔬",l:"아직 일러요. 기술부터 다듬자",sure:true,okV:1.1,fx:{rnd:1},ok:"완성도가 올라갔어요."}]}
+        :{no:"CHAPTER 2",ch:"6개월 차",title:"맨땅에 헤딩",bg:"dawn",
+          pre:[{who:"harin",mood:"serious",t:"C-Lab은 아쉬웠지만… 이제 첫 고객을 찾아야 해요."}],
+          ask:{who:"harin",mood:"serious",t:"어디부터 뛸까요?",help:"C-Lab 없이 가면 조금 더 어려워요. 시장 상황을 잘 읽으면 충분히 해낼 수 있어요."},
+          mk:[{t:"전시회에서 <b>명함을 50장</b> 받았어요. 연락을 기다리는 고객이 있어요.",f:0},{t:"정부가 <b>스타트업 R&D 지원 예산을 늘렸대요.</b>",f:1},{t:"베타 고객들이 <b>'아직 버그가 많다'</b>는 피드백을 보냈어요.",f:2}],
+          o:[{e:"📣",l:"발로 뛰는 영업!",k:"mkt",b:.25,okV:1.5,noV:.9,ok:"첫 고객 3곳 확보!",no:"문을 많이 두드렸지만 아직…"},
+             {e:"📜",l:"정부 지원 과제에 도전",k:"ip",b:.3,okV:1.3,noV:.95,fx:{cash:1},ok:"과제 선정! 개발비를 확보했어요.",no:"이번 과제엔 떨어졌어요…"},
+             {e:"🔬",l:"기술부터 다듬자",sure:true,okV:1.1,fx:{rnd:1},ok:"완성도가 올라갔어요."}]},
+        {no:"CHAPTER 3",ch:"1년 차",title:"데모데이의 스포트라이트",bg:"stage",
+          pre:[{who:"harin",mood:"surprise",t:"대표님, 데모데이예요! 투자자들이 다 보고 있어요…!"},{who:"park",mood:"serious",t:"발표 잘 봤습니다. 그래서… 어떤 투자를 원하시죠?"}],
+          ask:{who:"park",mood:"normal",t:"선택하시죠.",help:"VC는 크게 받지만 시장 분위기를 많이 타요. 대기업 전략투자는 PoC에 성공한 회사만 노릴 수 있어요."},
+          mk:[{t:"요즘 <b>VC들이 지갑을 활짝 열었대요.</b> 투자 경쟁이 붙었어요.",f:0},{t:"금리가 올라 <b>VC 투자가 얼어붙었대요.</b> 대신 공공 지원은 늘었어요.",f:1},{t:"삼성이 <b>PoC를 함께한 회사에 전략투자를 늘린대요.</b>",f:2}],
+          o:[{e:"🦄",l:"VC 투자 유치 (크게!)",k:"mkt",b:poc?.35:.2,okV:2.5,noV:.8,fx:{cash:2},ok:"좋습니다. 투자하죠!",no:"조금 더 지켜보겠습니다."},
+             {e:"🏛️",l:"정부·공공 지원금 (안전하게)",k:"ip",b:.4,okV:1.3,noV:1,fx:{cash:1},ok:"지원금 확보! 천천히 가요.",no:"이번엔 선정되지 않았어요."},
+             {e:"🏢",l:"대기업 전략투자",k:"prod",b:.45,okV:3,noV:.9,lock:()=>poc,why:"사업부 PoC에 성공한 회사만",ok:"삼성과 함께 크는 전략투자, 성사!",no:"조건이 맞지 않았어요."}]},
+        {no:"CHAPTER 4",ch:"2년 차",title:"위기는 예고 없이",bg:"crisis",
+          pre:[{who:"harin",mood:"worry",t:crisis.t}],
+          ask:{who:"harin",mood:"worry",t:"대표님, 결정해 주세요…!",help:"성공하면 가치가 오르고, 실패하면 깎여요. 확정 선택지는 손해가 적지만 크게 오르진 않아요."},
+          mk:crisis.mk, o:crisis.o.map(x=>({okV:1.4,noV:.7,...x}))},
+        {no:"FINAL CHAPTER",ch:"3년 차",title:"그리고, 다음 무대",bg:"night",
+          pre:[{who:"harin",mood:"smile",t:"벌써 3년이네요, 대표님. 여기까지 와서 다행이에요."}],
+          ask:{who:"harin",mood:"serious",t:"마지막 선택이에요. 우리, 어디로 갈까요?",help:"엑시트(인수)는 확정이지만 더 크게 클 기회는 사라져요."},
+          mk:[{t:"<b>CES에서 우리 분야가 화제</b>래요. 해외 바이어 문의가 와요.",f:0},{t:"국내 경쟁사가 <b>사업을 접었대요.</b> 국내 1위 자리가 비었어요.",f:1},{t:"큰 회사가 <b>지금 가치보다 높게</b> 사겠대요. 다음 투자 시장은 불확실해요.",f:2}],
+          o:[{e:"🌏",l:"해외 진출!",k:"glob",b:.25,okV:2.5,noV:.9,ok:"해외 첫 대형 계약!",no:"현지화가 생각보다 어려웠어요…"},
+             {e:"🏠",l:"국내 1위를 굳히자",k:"mkt",b:.3,okV:1.6,noV:.95,ok:"국내 시장 1위!",no:"경쟁이 치열했어요…"},
+             {e:"🤝",l:"큰 회사의 인수 제안 수락 (엑시트)",sure:true,okV:1.3,exit:true,ok:"인수 완료. 팀과 기술이 더 큰 무대로!"}]}
+      ];
+
+      const turn = () => {
+        const all=TURNS();
+        if(t>=all.length) return ending();
+        const T=all[t];
+        const isLocked = o => o.lock&&!o.lock();
+        const mks=(T.mk||[]).filter(m=>!isLocked(T.o[m.f])), mk=mks.length?shuffle(mks)[0]:null;
+        const top=[...self.ST].sort((a2,b2)=>S[b2[0]]-S[a2[0]]).slice(0,2).map(x=>`${x[1]} ${x[2]} ${S[x[0]]}`).join(" · ");
+        chapter(T.no,T.title,T.ch,T.bg,()=>{
+          H(T.ch);
+          talk(T.pre.map(x=>({bg:T.bg,...x})), ()=>{
+            const list=T.o.map((o,i)=>{ const locked=isLocked(o), fav=!!mk&&mk.f===i, st=o.k?self.ST.find(x=>x[0]===o.k):null;
+              const p=o.sure?1:clamp(o.b+.2+.08*S[o.k]+(fav?.3:0),.2,.95);
+              return {sure:!!o.sure,dis:locked,fav,label:`${o.e} ${o.l}`,sub:locked?`🔒 ${o.why}`:o.sure?"✅ 위험 없는 선택 · 크게 오르진 않아요":`${st[1]} ${st[2]}로 승부 · 우리 회사 ${S[o.k]}`,
+                go:()=>{ clearInterval(TM); const ok=o.sure?true:roll(p), before=v; v=v*(ok?(o.okV||1.4):(o.noV||.8))*(ok&&fav?1.15:1);
+                  if(fav) mkHit++;
+                  if(ok&&o.fx) for(const k in o.fx) S[k]+=o.fx[k];
+                  if(ok&&o.flag==="clab") clab=true; if(ok&&o.flag==="poc") poc=true;
+                  log.push({when:T.ch,l:o.l,ok,fav,exit:!!o.exit}); H(T.ch);
+                  const fx=ok&&o.fx?` · ${Object.keys(o.fx).map(k=>self.ST.find(x=>x[0]===k)[2]+" +"+o.fx[k]).join(", ")}`:"";
+                  const read=mk?(fav?"📈 시장이 원하던 선택이었어요! (가치 보너스 ×1.15)":`💡 이번 시장의 힌트는 '${esc(T.o[mk.f].l)}' 쪽이었어요.`):"";
+                  const res=[{bg:T.bg,who:T.ask.who==="park"&&ok?"park":"harin",mood:ok?"joy":"worry",big:ok?"🎉":"💦",t:`${ok?"성공!":"아쉬워요…"} ${o.ok&&ok?o.ok:o.no||""}<br><small>${read}<br>기업가치 ${won(before)} → <b>${won(v)}</b>${fx}</small>`}]
+                    .concat(ok&&T.okAfter?T.okAfter.map(x=>({bg:T.bg,...x})):[]).concat(!ok&&T.noAfter?T.noAfter.map(x=>({bg:T.bg,...x})):[]);
+                  talk(res, ()=>{ if(o.exit) t=all.length; else t++; turn(); }); } }; });
+            askT({bg:T.bg,...T.ask,help:T.ask.help+" 정답 힌트는 위 📰 시장 상황에 있어요. 우리 회사가 강한 능력과 맞으면 더 잘 통해요."}, list, mk?mkCard(mk.t,`우리 강점: ${top}`):"");
+          });
+        });
+      };
+
+      const ending = () => {
+        const perfect = log.length>=5 && log.every(x=>x.ok) && !log.some(x=>x.exit);
+        if(perfect) v*=1.3; v=Math.round(v);
+        const st=self.STAGE(v), exit=log.some(x=>x.exit);
+        const eid = exit?"exit":v>=1000?"uni":v>=600?"c":v>=200?"b":v>=50?"a":"seed", E=self.ENDS[eid];
+        const ind=self.IND[type.id], n=log.length, okN=log.filter(x=>x.ok).length;
+        const sGrow=Math.round(clamp(40*Math.log10(v*ind[0]/10)/Math.log10(300),0,40)), sExec=Math.round(25*okN/n), sRead=Math.round(20*mkHit/n), sCo=(clab?7:0)+(poc?8:0);
+        const sc=sGrow+sExec+sRead+sCo, gr=grade(sc);
+        const id=Date.now()+"", rec={id,name,team,te:type.e,tn:type.n,v,sc,st:(exit?"엑시트 · ":"")+st[1]};
+        const list=[...store.get("clab.v3C",[]),rec]; store.set("clab.v3C",list);
+        const rank=[...list].sort((x,y)=>y.sc-x.sc||y.v-x.v).findIndex(r=>r.id===id)+1;
+        hud=null;
+        talk([{bg:"night",who:"harin",mood:v>=200?"joy":"smile",big:st[0],t:`대표님… 3년 동안 정말 고마웠어요. <b>${esc(name)}</b>는 지금 <b>${won(v)}</b> 회사가 됐어요!`},
+              {bg:"samsung",who:"seoyeon",mood:"smile",t:`참고로, ${type.n} 분야엔 실제 C-Lab 기업 <b>${esc(type.reps[0][0])}</b>도 있어요. ${esc(type.reps[0][2])}.`}],()=>{
+          el.innerHTML = `<div class="vn"><div class="vn-ending" style="background:${self.BG[v>=200?"title":"night"][0]}">
+              <div class="vn-eno">ENDING ${E[0]}</div><div class="vn-eti">${E[1]}</div><div class="vn-esub">${E[2]}</div>
+              <div class="vn-grade" style="background:${gr[1]}">${gr[0]}<small>${sc}점</small></div>
+              <div class="vn-echar">${chara("harin",v>=200?"joy":v>=50?"smile":"worry")}</div></div></div>
+            <div class="card center pop" style="border:2px solid var(--c)">
+              <div style="font-size:15px;color:#667085">${type.e} ${type.n} · ${clab?"C-Lab 선발":"C-Lab 없이"}${poc?" · 삼성 PoC 성공":""}</div>
+              <div style="font-size:26px;font-weight:800;margin:4px 0">${esc(name)}</div>
+              <div class="row"><div><p class="muted" style="margin:0">기업가치</p><div class="huge" style="font-size:30px;color:var(--c)">${won(v)}</div></div><div><p class="muted" style="margin:0">투자 단계</p><div class="huge" style="font-size:19px;white-space:nowrap">${st[0]} ${exit?"엑시트":st[1]}</div></div><div><p class="muted" style="margin:0">오늘</p><div class="huge" style="font-size:30px">${rank}위</div></div></div>
+              ${perfect?`<p class="tip">🏅 5번 모두 성공! 보너스 ×1.3</p>`:""}
+              <p class="muted" style="font-size:12.5px;margin:6px 0 0">시드 ~50억 · 시리즈 A 50억~ · B 200억~ · C 600억~ · 예비유니콘 1,000억~ (교육용 기준)</p></div>
+            <div class="card"><h3>🏅 종합 평가 <span class="pill" style="background:${gr[1]};color:#fff;border:0">${gr[0]} · ${sc}/100</span></h3>
+              ${scoreRows([["📈 성장",sGrow,40,`기업가치 ${won(v)} × 산업 보정 ×${ind[0]} (${ind[1]})`],["✅ 실행력",sExec,25,`선택 ${n}번 중 ${okN}번 성공`],["📰 시장 읽기",sRead,20,`시장이 원하던 선택 ${mkHit} / ${n}번`],["🤝 상생",sCo,15,`C-Lab 선발 ${clab?7:0} + 삼성 PoC ${poc?8:0}`]])}
+              <p class="muted" style="font-size:12.5px;margin:8px 0 0">S 85+ · A 70+ · B 55+ · C 40+ · D · 교육용 계산</p></div>
+            <div class="card"><h3>🗓️ 우리의 3년</h3>${log.map(x=>`<p style="margin:4px 0">${x.ok?"✅":"❌"} <b>${x.when}</b> · ${esc(x.l)}${x.fav?" 📈":""}</p>`).join("")}</div>
+            <div class="card" style="background:#fff7fa"><h3>🔎 ${type.e} ${type.n} · 실제 C-Lab 기업</h3>
+              ${type.reps.map(r=>`<p style="margin:6px 0"><b>${esc(r[0])}</b> · ${esc(r[1])}<br><span style="color:var(--c);font-weight:600">→ ${esc(r[2])}</span></p>`).join("")}
+              <p class="muted" style="margin:8px 0 0">실제 C-Lab: 누적 1,000곳 · 8기 30곳 중 15곳이 삼성 사업부와 PoC ('26.11)</p></div>
+            ${rankCard("c",id)}
+            <div class="row"><button class="big ghost" id="menu">🏠 타이틀로</button><button class="big" id="again">▶ 다음 팀</button></div>`;
+          $("#menu",el).onclick=menu; $("#again",el).onclick=()=>{ team=""; menu(); };
+        });
+      };
+
+      intro();
+    };
+
+    /* =====================================================
+       🏢 삼성 담당자 루트
+       ===================================================== */
+    const samsung = () => {
+      const theme=shuffle(self.THEMES)[0];
+      let pick=[], sup={}, co=[], log=[], poc=0, win=0, t=0, mkHit=0, DL1=null, DL2=null;
+      const autoPick = () => { const r=self.CANDS.map((c,i)=>({i,s:(theme.fit.includes(c.t)?10:0)+c.s[0]+c.s[1]+c.s[2]})).sort((x,y)=>y.s-x.s); pick=r.slice(0,3).map(x=>x.i); };
+      const startCo = () => { co=pick.map(i=>{ const c=self.CANDS[i]; return {...c,i,q:.4+Math.random()*.3+(c.s[0]+c.s[1]+c.s[2])*.02,v:20,alive:true,fit:theme.fit.includes(c.t)}; }); };
+      const autoSup = () => { let n=Object.values(sup).filter(x=>x==="poc").length; co.forEach((c,j)=>{ if(sup[j]) return; if(c.need==="poc"){ if(n<2){ sup[j]="poc"; n++; } else sup[j]="mentor"; } else sup[j]=c.need; }); };
+      const T = id => self.TYPES.find(x=>x.id===id);
+      const stars = n => "★".repeat(n)+"☆".repeat(3-n);
+      const pv = () => co.reduce((a,c)=>a+c.v,0);
+      const H = ch => { hud={ch,lbl:"📁 포트폴리오",val:won(pv())}; };
+
+      const intro = () => { hud=null; talk([
+        {bg:"samsung",who:"seoyeon",mood:"joy",t:"어서 와요, 신입 담당자님! 저는 C-Lab 선배 매니저 서연이에요."},
+        {bg:"samsung",who:"seoyeon",mood:"smile",t:"우리 일은 좋은 스타트업을 뽑고, 필요한 걸 채워 주고, 사업부와 이어 주는 거예요. 지분은 안 받아요."},
+        {bg:"samsung",who:"seoyeon",mood:"serious",big:theme.e,t:`그리고 올해 회사 전략은… <b>${theme.n}</b>! ${theme.d}.`}
+      ], teamStep); };
+
+      const teamStep = () => panel({bg:"samsung",who:"seoyeon",mood:"smile",t:"시작하기 전에, 어느 팀 담당자인지 알려 주세요. 랭킹에 올라가요!"},
+        `${teamChips()}<button class="big" id="go" style="margin-top:12px">후보 보러 가기 →</button>`,
+        ()=>{ bindTeam(); $("#go",el).onclick=s1; });
+
+      const s1 = () => {
+        if(!DL1) DL1=until(SEC);
+        panel({bg:"samsung",who:"seoyeon",mood:"normal",t:`후보 6곳 중 <b>3곳</b>만 뽑을 수 있어요. ⭐는 올해 전략(${theme.n})에 맞는 회사예요. (${pick.length}/3)`},
+          `${self.CANDS.map((c,i)=>{ const ty=T(c.t), fit=theme.fit.includes(c.t);
+            return `<button class="opt" data-c="${i}" style="${pick.includes(i)?"border-color:#1f4fd8;background:#eaf0ff":""}">
+              <b>${ty.e} ${esc(c.n)}</b> ${fit?`<span class="pill b">⭐ 전략 적합</span>`:""} ${pick.includes(i)?"✅":""}<br><span class="muted">${esc(c.line)} · ${ty.n}</span>
+              <div class="stars">기술 ${stars(c.s[0])} · 시장 ${stars(c.s[1])} · 팀 ${stars(c.s[2])}</div><div class="stars" style="color:#b42318">⚠️ ${esc(c.risk)}</div></button>`; }).join("")}
+           <p class="muted" style="margin:4px 0 8px">모두 가상 회사예요. 별점은 서류상 실력, 진짜 실력은 운영해 봐야 알아요!</p>
+           <button class="big" id="go" ${pick.length===3?"":"disabled"}>${pick.length===3?"이 3곳으로 선발!":"3곳을 골라 주세요"}</button>`,
+          ()=>{ $$("[data-c]",el).forEach(b=>b.onclick=()=>{ const i=+b.dataset.c; if(pick.includes(i)) pick=pick.filter(x=>x!==i); else if(pick.length<3) pick.push(i); else return toast("3곳까지만 뽑을 수 있어요. 하나를 빼 주세요"); s1(); });
+            $("#go",el).onclick=()=>{ if(pick.length!==3) return; clearInterval(TM); startCo();
+              talk([{bg:"samsung",who:"seoyeon",mood:"joy",t:`${co.map(c=>c.n).join(", ")}! 좋은 선택이에요. 이제 회사마다 <b>지금 필요한 것</b>을 주면 쑥쑥 커요.`}], s2); }; },
+          DL1, ()=>{ toast("⏱ 시간 초과! 전략에 맞는 회사로 자동 선발했어요"); if(pick.length!==3) autoPick(); startCo(); s2(); });
+      };
+
+      const s2 = () => {
+        if(!DL2) DL2=until(SEC);
+        const pocN=Object.values(sup).filter(x=>x==="poc").length;
+        panel({bg:"samsung",who:"seoyeon",mood:"smile",t:"회사마다 지원 하나씩! 사업부 PoC는 사업부 여력상 <b>2곳까지</b>예요."},
+          `<button class="vn-skip" id="auto" style="width:100%;margin-bottom:8px">💡 필요한 것 그대로 주기 (한 번에)</button>
+           ${co.map((c,j)=>{ const ty=T(c.t), need=self.SUPS.find(s=>s[0]===c.need);
+            return `<div class="card" style="padding:12px"><b>${ty.e} ${esc(c.n)}</b> ${c.fit?`<span class="pill b">⭐</span>`:""}
+              <p class="muted" style="margin:2px 0 8px">💡 지금 필요한 것: ${need[1]} ${need[3]}</p>
+              <div class="row" style="flex-wrap:wrap">${self.SUPS.map(s=>`<button class="opt center" data-j="${j}" data-u="${s[0]}" style="flex:1 1 22%;padding:8px 4px;${sup[j]===s[0]?"border-color:#1f4fd8;background:#eaf0ff":""}"><div style="font-size:22px">${s[1]}</div><small><b>${s[2]}</b></small></button>`).join("")}</div></div>`; }).join("")}
+           <button class="big" id="go" ${Object.keys(sup).length===3?"":"disabled"}>${Object.keys(sup).length===3?"지원 확정! 3년 시작":"세 회사 모두 골라 주세요"}</button>`,
+          ()=>{ $("#auto",el).onclick=()=>{ autoSup(); s2(); };
+            $$("[data-u]",el).forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, u=b.dataset.u; if(u==="poc"&&sup[j]!=="poc"&&pocN>=2) return toast("사업부 PoC는 2곳까지예요"); sup[j]=u; s2(); });
+            $("#go",el).onclick=()=>{ if(Object.keys(sup).length!==3) return; clearInterval(TM); finSup(); }; },
+          DL2, ()=>{ toast("⏱ 시간 초과! 필요한 것 그대로 줬어요"); autoSup(); finSup(); });
+      };
+      const finSup = () => { co.forEach((c,j)=>{ c.sup=sup[j]||c.need; c.match=c.sup===c.need; if(c.sup==="poc") c.poc=true; }); t=0; turn(); };
+
+      const grow = (c,p,up,down) => { const ok=roll(p); c.v=Math.round(c.v*(ok?up:down)); return ok; };
+      const REQ=[{t:"\"공정 데이터를 분석해 불량을 줄일 <b>AI 소프트웨어</b>가 필요해요.\"",good:["b2b","deep"]},{t:"\"수입에 의존하던 <b>센서·부품을 국산화</b>하고 싶어요.\"",good:["sensor","esg"]},{t:"\"차세대 공정에 쓸 <b>신소재 후보</b>를 빨리 찾아야 해요.\"",good:["deep","sensor"]}];
+      const KEYN=["기술력","시장 반응","팀"];
+      const TURNS = () => [
+        {no:"CHAPTER 1",ch:"6개월 차",title:"사업부의 SOS",bg:"lab",kind:"req",
+          pre:[{who:"seoyeon",mood:"surprise",t:"담당자님, 메모리사업부에서 급한 연락이 왔어요!"}],
+          ask:{who:"seoyeon",mood:"serious",t:"우리 회사 중 어디를 연결할까요?",help:"요청 내용과 회사 분야가 맞으면 잘 풀려요. 성공하면 사업부 성과 +1."}},
+        {no:"CHAPTER 2",ch:"1년 차",title:"데모데이, 단 한 장의 티켓",bg:"stage",kind:"follow",
+          pre:[{who:"seoyeon",mood:"smile",t:"데모데이예요! 그런데 C랩 패밀리 후속 투자는 <b>한 곳</b>만 가능해요."}],
+          ask:{who:"seoyeon",mood:"normal",t:"어디에 넣을까요?",help:"투자자들이 지금 무엇을 보는지(📰)와 회사 별점을 맞춰 보세요. 💡 맞춤 지원을 받은 회사도 유리해요."}},
+        {no:"CHAPTER 3",ch:"2년 차",title:"흔들리는 포트폴리오",bg:"crisis",kind:"crisis"},
+        {no:"FINAL CHAPTER",ch:"3년 차",title:"졸업, 그리고 다음 무대",bg:"night",kind:"final",
+          pre:[{who:"seoyeon",mood:"smile",t:"벌써 3년… 우리 회사들이 졸업해요."}],
+          ask:{who:"seoyeon",mood:"serious",t:"마지막으로, 포트폴리오 전체 전략을 하나 골라요.",help:"시장 상황(📰)에 맞는 전략이 잘 통해요."}}
+      ];
+      const build = Tn => {
+        if(Tn.kind==="req"){ const R=shuffle(REQ)[0];
+          return {...Tn,mk:mkCard(`사업부 요청: ${R.t}`,"회사 분야를 보고 골라 보세요"),
+            o:co.filter(c=>c.alive).map(c=>{ const g=R.good.includes(c.t), p=clamp((g?.8:.35)+(c.poc?.1:0),.1,.95); return {e:T(c.t).e,l:`${c.n} 연결`,sub:`${T(c.t).n}${c.poc?" · PoC 지원 중":""}`,run:()=>{ if(g) mkHit++; const ok=grow(c,p,2,.9); if(ok) poc++; return [ok, ok?`${c.n}이(가) 사업부 문제를 풀었어요! 사업부 성과 +1`:`${c.n}의 기술이 이번 요청엔 잘 맞지 않았어요`, g]; }}; })
+              .concat([{e:"🙅",l:"이번엔 연결하지 않기",sure:true,sub:"✅ 위험 없음 · 성과도 없음",run:()=>[true,"무리하지 않았어요. 사업부 성과는 없어요.",false]}])}; }
+        if(Tn.kind==="follow"){ const key=Math.floor(Math.random()*3), alive=co.filter(c=>c.alive), mx=Math.max(...alive.map(c=>c.s[key]));
+          return {...Tn,mk:mkCard(`요즘 투자자들은 <b>${KEYN[key]}</b>이(가) 좋은 회사를 찾아요.`,"회사 별점(기술·시장·팀)을 확인해 보세요"),
+            o:alive.map(c=>{ const fav=c.s[key]===mx, p=clamp(c.q+.15+(c.match?.15:0)+(fav?.25:0),.1,.95); return {e:T(c.t).e,l:`${c.n} (지금 ${won(c.v)})`,sub:`기술 ${stars(c.s[0])} · 시장 ${stars(c.s[1])} · 팀 ${stars(c.s[2])}${c.match?" · 💡":""}`,run:()=>{ if(fav) mkHit++; const ok=grow(c,p,2.4,.85); return [ok, ok?`${c.n}이(가) 후속 투자로 한 단계 올라섰어요!`:`${c.n}은(는) 투자 후에도 성장이 더뎠어요`, fav]; }}; })}; }
+        if(Tn.kind==="crisis"){ const c=co.filter(x=>x.alive).sort((x,y)=>x.v-y.v)[0];
+          const M=shuffle([{t:"VC들이 <b>다시 투자를 시작</b>했대요.",f:1},{t:"투자 시장이 <b>꽁꽁 얼었어요.</b> 외부 돈은 당분간 없어요.",f:0},{t:"이 회사의 <b>핵심 인력이 이미 떠났대요.</b>",f:2}])[0];
+          return {...Tn,pre:[{who:"seoyeon",mood:"worry",t:`담당자님… ${T(c.t).e} <b>${esc(c.n)}</b>의 잔고가 바닥났대요.`}],
+            ask:{who:"seoyeon",mood:"worry",t:"어떻게 할까요?",help:"시장 상황(📰)을 보면 어느 쪽이 맞는지 보여요. 정리는 위험 없는 선택이에요."},mk:mkCard(M.t),
+            o:[{e:"💰",l:"추가 지원하기 (다른 회사 몫 조금 줄임)",sub:"우리 돈으로 살려요",run:()=>{ const fav=M.f===0; if(fav) mkHit++; co.filter(x=>x!==c&&x.alive).forEach(x=>x.v=Math.round(x.v*.95)); const ok=grow(c,clamp(c.q+.2+(fav?.3:0),.1,.95),1.6,.7); if(ok) win++; return [ok, ok?`${c.n}이(가) 다시 일어섰어요! 상생 +1`:"지원했지만 회복이 더뎌요",fav]; }},
+               {e:"🤝",l:"외부 VC에 연결해 주기",sub:"시장 분위기를 타요",run:()=>{ const fav=M.f===1; if(fav) mkHit++; const ok=grow(c,clamp(c.q+.05+(fav?.35:0),.1,.95),1.5,.6); return [ok, ok?"외부 투자 유치 성공!":"투자자들이 망설였어요",fav]; }},
+               {e:"✂️",l:"정리하고 다른 회사에 집중",sure:true,sub:"✅ 위험 없음",run:()=>{ const fav=M.f===2; if(fav) mkHit++; c.alive=false; c.v=0; co.filter(x=>x.alive).forEach(x=>x.v=Math.round(x.v*(fav?1.25:1.1))); return [true,`${c.n}은(는) 문을 닫았어요. 남은 회사에 힘을 실었어요.`,fav]; }}]}; }
+        const M=shuffle([{t:"<b>CES에서 우리 분야가 화제</b>래요. 해외 바이어 문의가 와요.",f:0},{t:"정부가 <b>지역 균형 정책</b>을 크게 늘렸대요.",f:1},{t:"사업부가 <b>외부 협력 예산</b>을 늘렸대요.",f:2}])[0];
+        return {...Tn,mk:mkCard(M.t),o:[
+          {e:"🌏",l:"CES·VivaTech로 해외 무대",sub:"CES 지원을 받은 회사에 유리",run:()=>{ const fav=M.f===0; if(fav) mkHit++; let n=0; co.filter(c=>c.alive).forEach(c=>{ if(grow(c,clamp(.4+(c.sup==="ces"?.25:0)+(fav?.3:0),.1,.95),1.8,.95)) n++; }); return [n>0, n?`${n}곳이 해외 계약을 따냈어요!`:"해외 반응이 아직 약했어요",fav]; }},
+          {e:"🗺️",l:"지역·사회 문제 해결에 집중",sure:true,sub:"✅ 위험 없음 · 상생 점수↑",run:()=>{ const fav=M.f===1; if(fav) mkHit++; win+=fav?3:2; co.filter(c=>c.alive).forEach(c=>c.v=Math.round(c.v*(fav?1.35:1.2))); return [true,`지역과 함께 크는 모습이 알려졌어요. 상생 +${fav?3:2}`,fav]; }},
+          {e:"🏭",l:"사업부와 공동 개발로 묶기",sub:"PoC를 한 회사에 유리",run:()=>{ const fav=M.f===2; if(fav) mkHit++; const ps=co.filter(c=>c.alive&&c.poc); if(!ps.length) return [false,"PoC를 한 회사가 없어 묶을 곳이 없었어요",fav]; let n=0; ps.forEach(c=>{ if(grow(c,clamp(.55+(fav?.3:0),.1,.95),1.7,.95)){ n++; poc++; } }); return [n>0, n?`${n}곳이 공동 개발에 들어갔어요! 사업부 성과 +${n}`:"조건이 맞지 않았어요",fav]; }}]};
+      };
+
+      const turn = () => {
+        const all=TURNS();
+        if(t>=all.length) return ending();
+        chapter(all[t].no,all[t].title,all[t].ch,all[t].bg,()=>{
+          const Tn=build(all[t]);
+          H(Tn.ch);
+          const board=`<div class="vn-port">${co.map(c=>`<span style="${c.alive?"":"opacity:.4;text-decoration:line-through"}">${T(c.t).e} ${esc(c.n)} <b>${won(c.v)}</b> <small>${self.SUPS.find(s=>s[0]===c.sup)[1]}${c.match?"💡":""}</small></span>`).join("")}</div>`;
+          talk(Tn.pre.map(x=>({bg:Tn.bg,...x})), ()=>{
+            askT({bg:Tn.bg,...Tn.ask}, Tn.o.map(o=>({sure:!!o.sure,label:`${o.e} ${o.l}`,sub:o.sub||"",
+              go:()=>{ clearInterval(TM); const [ok,msg,fav]=o.run(); log.push({when:Tn.ch,l:o.l,ok,fav}); H(Tn.ch);
+                talk([{bg:Tn.bg,who:"seoyeon",mood:ok?"joy":"worry",big:ok?"🎉":"💦",t:`${ok?"좋은 결과예요!":"아쉬워요…"} ${esc(msg)}<br><small>${fav?"📈 시장이 원하던 선택이었어요!":"💡 시장 상황을 다시 한번 떠올려 보세요."} · 포트폴리오 ${won(pv())}</small>`}], ()=>{ t++; turn(); }); }})), Tn.mk);
+            $("#vun",el).insertAdjacentHTML("beforeend",board);
+          });
+        });
+      };
+
+      const ending = () => {
+        const total=pv(), fitN=co.filter(c=>c.fit).length, local=co.filter(c=>/\(/.test(c.n)).length, alive=co.filter(c=>c.alive).length, matchN=co.filter(c=>c.match).length, n=log.length;
+        const sGrow=Math.round(clamp(35*Math.log10(total/60),0,35)), sPoc=Math.min(25,Math.round(poc*8.5)), sCo=Math.min(12,alive*4)+Math.min(8,(win+local)*2), sFit=Math.round(Math.min(8,fitN*8/3)+Math.min(6,matchN*2)+Math.min(6,mkHit*1.5));
+        const sc=sGrow+sPoc+sCo+sFit, gr=grade(sc), id=Date.now()+"";
+        const eid=sc>=80?"s1":sc>=60?"s2":"s3", E=self.ENDS[eid];
+        const list=[...store.get("clab.v3S",[]),{id,team,v:total,poc,win,sc}]; store.set("clab.v3S",list);
+        const rank=[...list].sort((a,b)=>b.sc-a.sc).findIndex(r=>r.id===id)+1;
+        const best=[...co].sort((a,b)=>b.v-a.v)[0];
+        hud=null;
+        talk([{bg:"night",who:"seoyeon",mood:sc>=60?"joy":"smile",t:`3년 동안 수고 많았어요, 담당자님. 사업부 성과 <b>${poc}</b>, 상생 <b>${win}</b>!`},
+              {bg:"samsung",who:"seoyeon",mood:"smile",t:`${esc(best.n)}처럼 ${T(best.t).n} 분야의 실제 C-Lab 기업으로는 <b>${esc(T(best.t).reps[0][0])}</b>가 있어요. 실제로도 8기 30곳 중 15곳이 사업부와 PoC 중이에요.`}],()=>{
+          el.innerHTML = `<div class="vn"><div class="vn-ending" style="background:${self.BG.samsung[0]}">
+              <div class="vn-eno">ENDING ${E[0]}</div><div class="vn-eti">${E[1]}</div><div class="vn-esub">${E[2]}</div>
+              <div class="vn-grade" style="background:${gr[1]}">${gr[0]}<small>${sc}점</small></div>
+              <div class="vn-echar">${chara("seoyeon",sc>=60?"joy":"smile")}</div></div></div>
+            <div class="card center pop" style="border:2px solid #1f4fd8">
+              <div class="row"><div><p class="muted" style="margin:0">포트폴리오</p><div class="huge" style="font-size:26px">${won(total)}</div></div><div><p class="muted" style="margin:0">사업부 성과</p><div class="huge" style="font-size:26px">${poc}</div></div><div><p class="muted" style="margin:0">상생</p><div class="huge" style="font-size:26px">${win}</div></div></div>
+              <p style="margin:10px 0 0;font-size:20px"><b>${gr[0]} · ${sc}점 · 오늘 ${rank}위</b></p></div>
+            <div class="card"><h3>🏅 담당자 종합 평가 <span class="pill" style="background:${gr[1]};color:#fff;border:0">${gr[0]} · ${sc}/100</span></h3>
+              ${scoreRows([["📈 포트폴리오 성장",sGrow,35,`처음 60억(20억×3곳) → ${won(total)}`],["🏭 사업부 기여",sPoc,25,`사업부와 성공한 PoC·공동개발 ${poc}건 (건당 8.5점)`],["🤝 상생·생존",sCo,20,`살아남은 회사 ${alive}곳×4 + (지역 회사 ${local} + 상생 활동 ${win})×2`],["🎯 전략·시장 읽기",sFit,20,`전략 적합 ${fitN}곳 · 딱 필요한 지원 ${matchN}곳 · 시장이 원한 선택 ${mkHit}/${n}번`]],"#1f4fd8")}
+              <p class="muted" style="font-size:12.5px;margin:8px 0 0">S 85+ · A 70+ · B 55+ · C 40+ · D · 교육용 계산</p></div>
+            <div class="card"><h3>📊 우리가 키운 회사</h3>${co.map(c=>{ const s=self.STAGE(c.v); return `<p style="margin:6px 0;${c.alive?"":"opacity:.5"}">${T(c.t).e} <b>${esc(c.n)}</b> · ${c.alive?`${s[0]} ${s[1]} (${won(c.v)})`:"폐업"}<br><small class="muted">지원: ${self.SUPS.find(x=>x[0]===c.sup)[2]}${c.match?" 💡 딱 필요한 지원":""}${c.poc?" · PoC":""}</small></p>`; }).join("")}</div>
+            ${rankCard("s",id)}
+            <div class="row"><button class="big ghost" id="menu">🏠 타이틀로</button><button class="big" id="again">▶ 다음 팀</button></div>`;
+          $("#menu",el).onclick=menu; $("#again",el).onclick=()=>{ team=""; menu(); };
+        });
+      };
+
+      intro();
+    };
+
+    menu();
+  }
+};
+
+
+function about(){
+  const sh=sheet(`<h3>💡 C-Lab 30초 설명</h3>
+    <p style="margin:0 0 8px">삼성전자가 2012년부터 해 온 <b>창업 지원 프로그램</b>. 직원 아이디어는 사내벤처(<b>Inside</b>), 회사 밖 스타트업은 육성(<b>Outside</b>, 2018~). <b>지분은 안 가져가요.</b></p>
+    <p style="margin:0 0 8px">🎁 최대 1억 · 사무공간 · 임직원 멘토 · <b>사업부 PoC</b> · 특허 개방 · CES 무대</p>
+    <p style="margin:0 0 8px">📊 누적 1,000곳 · 8기 30곳 중 15곳이 삼성 사업부와 기술검증 · CES 2026 혁신상 17개 ('26.11)</p>
+    <p style="margin:0 0 12px">🧪 나노포지AI: 생산기술연구소와 3개월 만에 소재 후보 약 140만 개 → 3개</p>
+    <div class="tip" style="margin:0 0 12px"><b>핵심</b> · 삼성은 새 기술을, 창업가는 '첫 고객'을 얻는 <b>둘 다 이기는 구조</b></div>
+    <button class="big" id="x">닫기</button>`);
+  $("#x",sh).onclick=closeSheet;
+}
+function route(){
+  window.scrollTo({top:0});
+  $("#toast").classList.remove("on");
+  closeSheet();
+  const g=G.clab;
+  document.documentElement.style.setProperty("--c",g.color);
+  $("#app").innerHTML = `<div class="top"><h1>🚀 C-Lab STORY</h1><button class="iconbtn" id="fs">⛶ 전체화면</button></div><div id="game"></div>`;
+  $("#fs").onclick=()=>{ try{ const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(); if(r&&r.catch) r.catch(()=>toast('이 화면에선 전체화면이 안 돼요')); }catch(e){} };
+  g.mount($("#game"));
+}
+route();
+</script>
+</body>
+</html>
