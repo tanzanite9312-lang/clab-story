@@ -402,6 +402,22 @@ G.clab = {
   mount(el){
     const self=this;
     let team="";
+    /* 팀 점수판(구글 Apps Script) — 주소는 tools/set_score_url.py 로 넣음. 비어 있으면 보내지 않음 */
+    const SCORE_URL="";
+    const postScore = d => fetch(SCORE_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(()=>true,()=>false);
+    const flushScores = async () => { if(!SCORE_URL) return; const q=store.get("clab.scoreQ",[]); if(!q.length) return; const left=[]; for(const d of q) if(!(await postScore(d))) left.push(d); store.set("clab.scoreQ",left); };
+    const sendScore = (route, sc, id) => {
+      const say = t => { const e=$("#sendst",el); if(e) e.innerHTML=t; };
+      if(!SCORE_URL) return;
+      if(!team) return say("개인 플레이는 팀 점수판에 올라가지 않아요");
+      const d={id:"g1-"+id+"-"+Math.random().toString(36).slice(2,6),team,game:1,raw:sc,route};
+      say("📡 점수판으로 보내는 중…");
+      flushScores().then(()=>postScore(d)).then(ok=>{
+        if(ok) say(`📡 점수판에 올렸어요 · <b>${team}팀 GAME 1 · ${sc}점</b>`);
+        else { store.set("clab.scoreQ",[...store.get("clab.scoreQ",[]),d]); say(`⚠️ 점수판 전송 실패 (인터넷 확인) · 다음 판에 다시 보내요.<br><b>운영자에게 이 화면을 보여 주세요: ${team}팀 GAME 1 · ${sc}점</b>`); }
+      });
+    };
+    const sendLine = `<p class="muted center" id="sendst" style="font-size:13.5px;margin:2px 0 12px"></p>`;
     const typeOf = id => self.TYPES.find(t=>t.id===id);
     const pct = p => Math.round(Math.max(.1,Math.min(.95,p))*100);
     const roll = p => Math.random() < Math.max(.1,Math.min(.95,p));
@@ -732,9 +748,10 @@ G.clab = {
             <div class="card" style="background:#fff7fa"><h3>🔎 ${type.e} ${type.n} · 실제 C-Lab 기업</h3>
               ${type.reps.map(r=>`<p style="margin:6px 0"><b>${esc(r[0])}</b> · ${esc(r[1])}<br><span style="color:var(--c);font-weight:600">→ ${esc(r[2])}</span></p>`).join("")}
               <p class="muted" style="margin:8px 0 0">실제 C-Lab: 누적 1,000곳 · 8기 30곳 중 15곳이 삼성 사업부와 PoC ('26.11)</p></div>
-            ${rankCard("c",id)}
+            ${sendLine}${rankCard("c",id)}
             <div class="row"><button class="big ghost" id="menu">🏠 타이틀로</button><button class="big" id="again">▶ 다음 팀</button></div>`;
           $("#menu",el).onclick=menu; $("#again",el).onclick=()=>{ team=""; menu(); };
+          sendScore("창업가",sc,id);
         });
       };
 
@@ -872,9 +889,10 @@ G.clab = {
               ${scoreRows([["📈 포트폴리오 성장",sGrow,35,`처음 60억 → ${won(total)} (240억이면 만점)`],["🏭 사업부 기여",sPoc,25,`성공한 PoC·공동개발 ${poc}건×10 + PoC 이어가는 회사 ${pocA}곳×3`],["🤝 상생·생존",sCo,20,`살아남은 회사 ${alive}곳×4 + (지역 회사 ${local} + 상생 활동 ${win})×2`],["🎯 전략·시장 읽기",sFit,20,`전략 적합 ${fitN}곳 · 딱 필요한 지원 ${matchN}곳 · 시장이 원한 선택 ${mkHit}/${n}번`]],"#1f4fd8")}
               <p class="muted" style="font-size:12.5px;margin:8px 0 0">S 85+ · A 70+ · B 55+ · C 40+ · D · 교육용 계산</p></div>
             <div class="card"><h3>📊 우리가 키운 회사</h3>${co.map(c=>{ const s=self.STAGE(c.v); return `<p style="margin:6px 0;${c.alive?"":"opacity:.5"}">${T(c.t).e} <b>${esc(c.n)}</b> · ${c.alive?`${s[0]} ${s[1]} (${won(c.v)})`:"폐업"}<br><small class="muted">지원: ${self.SUPS.find(x=>x[0]===c.sup)[2]}${c.match?" 💡 딱 필요한 지원":""}${c.poc?" · PoC":""}</small></p>`; }).join("")}</div>
-            ${rankCard("s",id)}
+            ${sendLine}${rankCard("s",id)}
             <div class="row"><button class="big ghost" id="menu">🏠 타이틀로</button><button class="big" id="again">▶ 다음 팀</button></div>`;
           $("#menu",el).onclick=menu; $("#again",el).onclick=()=>{ team=""; menu(); };
+          sendScore("삼성",sc,id);
         });
       };
 

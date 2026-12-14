@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>C-Lab 챌린지 · 팀 점수판</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1730;color:#eef3ff;font-family:system-ui,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;overflow:hidden}
+:root{--g1:#e0457b;--g2:#4c7dff;--gold:#ffc94a;--line:#22335c;--card:#14224a;--muted:#93a3c8}
+.wrap{display:grid;grid-template-rows:auto 1fr;height:100vh;padding:2.4vh 2.4vw;gap:2vh}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:2vw}
+header h1{margin:0;font-size:4.6vh;letter-spacing:-.5px;line-height:1.1}
+header h1 span{color:var(--gold)}
+header p{margin:.6vh 0 0;color:var(--muted);font-size:1.9vh}
+.live{display:flex;align-items:center;margin-top:3vh;gap:.8vw;font-size:1.8vh;color:var(--muted);white-space:nowrap}
+.dot{width:1.4vh;height:1.4vh;border-radius:50%;background:#2fd47a;box-shadow:0 0 0 0 #2fd47a88;animation:pulse 2s infinite}
+.live.off .dot{background:#ff6b5b;animation:none}
+.live.off b{color:#ff9b8f}
+@keyframes pulse{70%{box-shadow:0 0 0 1.2vh #2fd47a00}100%{box-shadow:0 0 0 0 #2fd47a00}}
+main{display:grid;grid-template-columns:1fr 25vw;gap:2vw;min-height:0}
+.board{display:flex;flex-direction:column;min-height:0}
+.thead{display:grid;grid-template-columns:7vh 9vh 1fr 1fr 1.6fr;gap:1.2vw;padding:0 1.6vw 1vh;color:var(--muted);font-size:1.7vh;font-weight:700;letter-spacing:.5px}
+.thead .g1{color:var(--g1)}.thead .g2{color:var(--g2)}
+.rows{position:relative;flex:1;min-height:0}
+.row{position:absolute;left:0;right:0;height:calc(12.5% - .9vh);display:grid;grid-template-columns:7vh 9vh 1fr 1fr 1.6fr;gap:1.2vw;align-items:center;padding:0 1.6vw;background:var(--card);border-radius:1.6vh;border:1px solid var(--line);transition:top .9s cubic-bezier(.2,.8,.2,1),background .4s}
+.row.wait{opacity:.45}
+.row.r1{background:linear-gradient(90deg,#3a2c08,#14224a 55%);border-color:#7a5d12}
+.row.flash{animation:flash 2.2s}
+@keyframes flash{0%,40%{background:#2b4a9c;border-color:#7fa2ff}100%{}}
+.rank{font-size:4vh;font-weight:900;text-align:center;color:var(--muted)}
+.r1 .rank{color:var(--gold)}.r2 .rank{color:#d7dfef}.r3 .rank{color:#e3a06a}
+.team{font-size:5vh;font-weight:900;text-align:center;background:#0d1730;border-radius:1.2vh;line-height:1.5}
+.sc{font-size:4.2vh;font-weight:800;font-variant-numeric:tabular-nums}
+.sc small{font-size:1.6vh;color:var(--muted);font-weight:600;margin-left:.5vw}
+.sc.none{color:#4b5b82;font-weight:600}
+.g1c{color:#ff9cbd}.g2c{color:#a9c1ff}
+.tot{display:flex;align-items:center;gap:1.2vw}
+.tot b{font-size:5.4vh;font-weight:900;min-width:5.2em;font-variant-numeric:tabular-nums;text-align:right;width:6vw;min-width:0}
+.tot b small{font-size:2.2vh;color:#5d6d94;font-weight:600;vertical-align:middle}
+.bar{flex:1;height:2.2vh;background:#0d1730;border-radius:9px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .9s}
+.bar .a{background:var(--g1)}.bar .b{background:var(--g2)}
+aside{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
+.qrs{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
+.qrs figure{margin:0;background:#fff;border-radius:1.4vh;padding:1vh;text-align:center;color:#17274a}
+.qrs img{width:100%;display:block;border-radius:.6vh}
+.qrs figcaption{font-size:1.5vh;font-weight:800;margin-top:.4vh}
+.feed{background:var(--card);border:1px solid var(--line);border-radius:1.6vh;padding:1.6vh 1.2vw;flex:1;min-height:0;overflow:hidden}
+.feed h2{margin:0 0 1vh;font-size:2.1vh}
+.feed p{margin:0;padding:.9vh 0;border-top:1px solid var(--line);font-size:1.9vh;display:flex;justify-content:space-between;gap:.6vw}
+.feed p:first-of-type{border-top:0}
+.feed p.new{animation:flash 2.2s}
+.feed .t{color:var(--muted);font-size:1.6vh}
+.tag{display:inline-block;font-size:1.4vh;font-weight:800;padding:.2vh .6vw;border-radius:99px;margin-right:.4vw;vertical-align:middle}
+.tag.g1{background:var(--g1)}.tag.g2{background:var(--g2)}
+.rule{font-size:1.5vh;color:var(--muted);line-height:1.5}
+.msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);font-size:2.4vh;line-height:1.6}
+.tools{position:fixed;right:1vw;top:.6vh;display:flex;gap:.6vw;opacity:.25;transition:opacity .2s}
+.tools:hover{opacity:1}
+.tools button{background:#22335c;color:#fff;border:0;border-radius:1vh;font-size:1.8vh;padding:.8vh 1vw;cursor:pointer}
+dialog{border:0;border-radius:16px;padding:22px;width:min(520px,92vw);background:#fff;color:#17274a;font-size:15px}
+dialog::backdrop{background:#0008}
+dialog h3{margin:0 0 10px}dialog h4{margin:16px 0 6px;font-size:14px;color:#52617b}
+dialog input,dialog select{font:inherit;padding:9px 10px;border:1px solid #b9c8e4;border-radius:9px;width:100%}
+dialog .r{display:flex;gap:8px;align-items:center}dialog .r>*{flex:1}
+dialog button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 12px;background:#194cc8;color:#fff;cursor:pointer;margin-top:8px}
+dialog button.ghost{background:#eef2fb;color:#194cc8}dialog button.danger{background:#c0392b}
+dialog .note{font-size:13px;color:#52617b;margin:6px 0 0;min-height:1.2em}
+</style></head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>C-Lab 챌린지 · <span>팀 최종 점수</span></h1>
+      <p>GAME 1 C-Lab STORY (100점) + GAME 2 상생마블 (50억 → ×2, 100점) = <b>200점 만점</b> · 게임별로 팀 최고점</p></div>
+    <div class="live" id="live"><span class="dot"></span><span id="liveT">연결 중…</span></div>
+  </header>
+  <main>
+    <section class="board">
+      <div class="thead"><span>순위</span><span style="text-align:center">팀</span><span class="g1">GAME 1 · STORY</span><span class="g2">GAME 2 · 마블</span><span>합계 / 200</span></div>
+      <div class="rows" id="rows"></div>
+    </section>
+    <aside>
+      <div class="qrs"><figure><img src="qr1.png" alt="GAME 1 QR"><figcaption>GAME 1 · STORY</figcaption></figure><figure><img src="qr2.png" alt="GAME 2 QR"><figcaption>GAME 2 · 마블</figcaption></figure></div>
+      <div class="feed"><h2>📡 방금 들어온 점수</h2><div id="feed"><p class="t">아직 기록이 없어요</p></div></div>
+      <div class="rule">게임이 끝나면 점수가 자동으로 올라와요. 팀을 꼭 골라 주세요!<br>같은 게임을 여러 번 하면 가장 높은 점수만 반영돼요.</div>
+    </aside>
+  </main>
+</div>
+<div class="tools"><button id="fs" title="전체 화면 (F)">⛶ 전체 화면</button><button id="adm" title="관리">⚙ 관리</button></div>
+
+<dialog id="dlg">
+  <h3>⚙ 점수판 관리</h3>
+  <h4>점수 주소 (Apps Script 웹앱 URL)</h4>
+  <div class="r"><input id="api" placeholder="https://script.google.com/macros/s/…/exec"></div>
+  <h4>관리 PIN</h4>
+  <div class="r"><input id="pin" type="password" inputmode="numeric" placeholder="Code.gs 의 ADMIN_PIN"><button class="ghost" id="ping" style="flex:0 0 auto;margin:0">연결 확인</button></div>
+  <h4>수동 입력 (폰 전송이 실패했을 때)</h4>
+  <div class="r"><select id="mT"></select><select id="mG"><option value="1">GAME 1 (0~100점)</option><option value="2">GAME 2 (0~50억)</option></select><input id="mS" type="number" min="0" max="100" placeholder="점수"></div>
+  <button id="mGo">수동으로 넣기</button>
+  <p class="note">잘못 들어간 점수는 구글 시트 '점수'에서 그 행을 지우면 돼요.</p>
+  <h4>초기화 (연습 기록 지우기)</h4>
+  <button class="danger" id="reset">모든 점수 지우기</button>
+  <p class="note">지운 기록은 시트의 '보관' 탭에 남아요.</p>
+  <p class="note" id="note"></p>
+  <button class="ghost" id="close">닫기</button>
+</dialog>
+
+<script>
+'use strict';
+/* 점수 주소: tools/set_score_url.py 로 넣음. 주소 뒤 ?api=… 또는 ⚙ 관리에서 바꿔도 됨(이 브라우저에 기억) */
+const SCORE_URL="";
+const TEAMS=['N','M','L','K','J','I','Q','P'], POLL=5000;
+const $=id=>document.getElementById(id);
+const qs=new URLSearchParams(location.search);
+if(qs.get('api')) localStorage.setItem('clabBoardApi',qs.get('api'));
+let API=localStorage.getItem('clabBoardApi')||SCORE_URL;
+let last={}, seen=new Set(), first=true, timer=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hhmm=t=>t?new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'';
+
+const rowsEl=$('rows');
+TEAMS.forEach(t=>{ const d=document.createElement('div'); d.className='row wait'; d.id='row-'+t; d.innerHTML=`<div class="rank">–</div><div class="team">${t}</div><div class="sc g1c none">–</div><div class="sc g2c none">–</div><div class="tot"><b>0</b><div class="bar"><i class="a" style="width:0"></i><i class="b" style="width:0"></i></div></div>`; rowsEl.appendChild(d); });
+
+function render(data){
+  const T=TEAMS.map(t=>(data.teams||[]).find(x=>x.team===t)||{team:t,g1:null,g2:null,n1:0,n2:0,total:0});
+  T.forEach(t=>{ t.played=t.g1!==null||t.g2!==null; t.total=(t.g1||0)+(t.g2||0); });
+  const order=[...T].sort((a,b)=>(b.played-a.played)||(b.total-a.total)||TEAMS.indexOf(a.team)-TEAMS.indexOf(b.team));
+  order.forEach((t,i)=>{
+    const rank=t.played?order.filter(x=>x.played&&x.total>t.total).length+1:null;
+    const r=$('row-'+t.team);
+    r.style.top=`calc(${i*12.5}% )`;
+    r.className='row'+(t.played?'':' wait')+(rank&&rank<=3?' r'+rank:'');
+    const sc=(v,n)=>v===null?'–':`${v}<small>${n>1?n+'판':''}</small>`;
+    r.children[0].textContent=rank?rank:'–';
+    r.children[2].innerHTML=sc(t.g1,t.n1); r.children[2].classList.toggle('none',t.g1===null);
+    r.children[3].innerHTML=sc(t.g2,t.n2); r.children[3].classList.toggle('none',t.g2===null);
+    r.querySelector('.tot b').innerHTML=t.played?t.total:'<small>대기</small>';
+    r.querySelector('.bar .a').style.width=(t.g1||0)/2+'%';
+    r.querySelector('.bar .b').style.width=(t.g2||0)/2+'%';
+    if(!first&&last[t.team]!==undefined&&last[t.team]!==t.total){ r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
+    last[t.team]=t.total;
+  });
+  const rec=data.recent||[];
+  $('feed').innerHTML=rec.length?rec.map(x=>{ const k=[x.t,x.team,x.game,x.score].join('|'), nw=!first&&!seen.has(k); seen.add(k);
+    return `<p class="${nw?'new':''}"><span><span class="tag g${x.game}">G${x.game}</span><b>${esc(x.team)}팀</b> ${esc(x.score)}점${x.how==='수동'?' <span class="t">(수동)</span>':''}</span><span class="t">${hhmm(x.t)}</span></p>`; }).join(''):'<p class="t">아직 기록이 없어요</p>';
+  if(first) rec.forEach(x=>seen.add([x.t,x.team,x.game,x.score].join('|')));
+  first=false;
+}
+
+function setLive(ok,txt){ $('live').classList.toggle('off',!ok); $('liveT').innerHTML=txt; }
+async function poll(){
+  clearTimeout(timer);
+  if(!API){ setLive(false,'<b>점수 주소가 없어요</b> · ⚙ 관리에서 넣어 주세요'); return; }
+  try{
+    const r=await fetch(API,{cache:'no-store'}); const d=await r.json();
+    if(!d.ok) throw new Error('bad');
+    render(d); setLive(true,`LIVE · 5초마다 갱신 · ${hhmm(Date.now())} · 기록 ${d.plays??0}판`);
+  }catch(e){ setLive(false,`<b>연결 끊김</b> · 다시 시도 중 (마지막 화면 유지)`); }
+  timer=setTimeout(poll,POLL);
+}
+
+async function admin(params){
+  if(!API) return {ok:false,err:'api'};
+  const u=new URL(API); Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+  try{ const r=await fetch(u,{cache:'no-store'}); return await r.json(); }catch(e){ return {ok:false,err:'net'}; }
+}
+const ERR={pin:'PIN이 맞지 않아요',net:'연결할 수 없어요 (인터넷·주소 확인)',api:'점수 주소를 먼저 넣어 주세요',bad:'팀·게임·점수를 확인해 주세요',range:'점수 범위를 확인해 주세요 (GAME 1 0~100, GAME 2 0~50억)'};
+const note=t=>$('note').textContent=t;
+$('mT').innerHTML=TEAMS.map(t=>`<option>${t}</option>`).join('');
+$('mG').onchange=()=>{ $('mS').max=$('mG').value==='1'?100:50; $('mS').placeholder=$('mG').value==='1'?'점수 (0~100)':'억 (0~50)'; };
+$('adm').onclick=()=>{ $('api').value=API; note(''); $('dlg').showModal(); };
+$('close').onclick=()=>$('dlg').close();
+$('api').onchange=()=>{ API=$('api').value.trim(); localStorage.setItem('clabBoardApi',API); first=true; last={}; poll(); };
+$('ping').onclick=async()=>{ API=$('api').value.trim(); localStorage.setItem('clabBoardApi',API); const r=await admin({action:'ping',pin:$('pin').value}); note(!r.ok?ERR[r.err]||'오류':r.pinOk?'✅ 연결 OK · PIN 맞음':'✅ 연결 OK · PIN은 틀려요'); poll(); };
+$('mGo').onclick=async()=>{ const v=$('mS').value; if(v==='') return note('점수를 넣어 주세요');
+  const r=await admin({action:'manual',pin:$('pin').value,team:$('mT').value,game:$('mG').value,raw:v,id:'m-'+Date.now()});
+  note(r.ok?`✅ ${r.team}팀 GAME ${r.game} · ${r.score}점 넣었어요`:ERR[r.err]||'오류'); poll(); };
+$('reset').onclick=async()=>{ if(prompt('모든 점수를 지워요. 계속하려면 "초기화" 라고 써 주세요')!=='초기화') return note('취소했어요');
+  const r=await admin({action:'reset',pin:$('pin').value}); note(r.ok?`✅ ${r.cleared}개 기록을 지웠어요 (보관 탭에 남음)`:ERR[r.err]||'오류'); first=true; last={}; poll(); };
+const fsT=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('fs').onclick=fsT; document.addEventListener('keydown',e=>{ if((e.key==='f'||e.key==='F')&&!$('dlg').open) fsT(); });
+poll();
+</script>
+</body></html>
