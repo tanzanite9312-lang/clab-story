@@ -40,6 +40,10 @@ main{display:grid;grid-template-columns:1fr 25vw;gap:2vw;min-height:0}
 .bar{flex:1;height:2.2vh;background:#e6ecf6;border-radius:9px;overflow:hidden;display:flex}
 .bar i{display:block;height:100%;transition:width .9s}
 .bar .a{background:var(--g1)}.bar .b{background:var(--g2)}
+.bar{position:relative}.bar .goal{position:absolute;top:-.6vh;bottom:-.6vh;width:.35vh;background:#14254a;border-radius:2px;opacity:.55}
+.hit{font-size:2.6vh;margin-left:.3vw}
+.row.beat{border:2px solid #ff8a00;box-shadow:0 0 0 .4vh #ff8a0030}
+.goalline{display:inline-block;margin-top:.8vh;background:#fff4e0;border:1px solid #ffc46b;color:#8a4b00;border-radius:99px;padding:.4vh 1vw;font-size:1.8vh;font-weight:700}
 aside{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 .qrs{display:grid;grid-template-columns:1fr 1fr;gap:1vw}
 .qrs figure{margin:0;background:#fff;border:1px solid var(--line);box-shadow:0 .3vh 1vh #14254a12;border-radius:1.4vh;padding:1vh;text-align:center;color:#17274a}
@@ -91,16 +95,17 @@ details{margin-top:14px}details input{font:inherit;padding:8px 10px;border:1px s
 <div class="wrap">
   <header>
     <div><h1>C-Lab 챌린지 · <span>팀 최종 점수</span></h1>
-      <p>GAME 1 C-Lab STORY (100점) + GAME 2 상생마블 (50억 → ×2, 100점) = <b>200점 만점</b> · 게임별로 팀 최고점</p></div>
+      <p>GAME 1 상생마블 (50억 → ×2, 100점) + GAME 2 C-Lab STORY (100점) = <b>200점 만점</b> · 게임별로 팀 최고점</p>
+      <span class="goalline" id="goalline"></span></div>
     <div class="live" id="live"><span class="dot"></span><span id="liveT">준비 중…</span></div>
   </header>
   <main>
     <section class="board">
-      <div class="thead"><span>순위</span><span style="text-align:center">팀</span><span class="g1">GAME 1 · STORY</span><span class="g2">GAME 2 · 마블</span><span>합계 / 200</span></div>
+      <div class="thead"><span>순위</span><span style="text-align:center">팀</span><span class="g2" id="th1">GAME 1 · 마블</span><span class="g1" id="th2">GAME 2 · STORY</span><span id="th3">합계 / 200</span></div>
       <div class="rows" id="rows"></div>
     </section>
     <aside>
-      <div class="qrs"><figure><img src="qr1.png" alt="GAME 1 QR"><figcaption>GAME 1 · STORY</figcaption></figure><figure><img src="qr2.png" alt="GAME 2 QR"><figcaption>GAME 2 · 마블</figcaption></figure></div>
+      <div class="qrs"><figure><img src="qr1.png" alt="GAME 1 QR"><figcaption>GAME 1 · 마블</figcaption></figure><figure><img src="qr2.png" alt="GAME 2 QR"><figcaption>GAME 2 · STORY</figcaption></figure></div>
       <div class="feed"><h2>📡 방금 들어온 점수</h2><div id="feed"><p class="t">아직 기록이 없어요</p></div></div>
       <div class="rule">게임을 시작할 때 <b>팀을 꼭 골라 주세요!</b> 끝나면 점수가 자동으로 올라와요.<br>같은 게임을 여러 번 하면 가장 높은 점수만 반영돼요.</div>
     </aside>
@@ -116,7 +121,7 @@ details{margin-top:14px}details input{font:inherit;padding:8px 10px;border:1px s
     <div class="pn">
       <h2>① 팀</h2><div class="tb" id="tb"></div>
       <h2 style="margin-top:14px">② 게임</h2>
-      <div class="gb"><button class="cbtn g1" data-g="1">GAME 1 · STORY<small>결과 화면의 점수 (0~100)</small></button><button class="cbtn g2" data-g="2">GAME 2 · 마블<small>계약금 억원 그대로 (0~50)</small></button></div>
+      <div class="gb"><button class="cbtn g2" data-g="2">GAME 1 · 마블<small>계약금 억원 그대로 (0~50)</small></button><button class="cbtn g1" data-g="1">GAME 2 · STORY<small>결과 화면의 점수 (0~100)</small></button></div>
       <h2 style="margin-top:14px">③ 점수</h2>
       <input id="val" type="number" inputmode="numeric" min="0" max="100" placeholder="숫자만">
       <p id="prev"></p>
@@ -125,13 +130,16 @@ details{margin-top:14px}details input{font:inherit;padding:8px 10px;border:1px s
     </div>
     <div class="pn">
       <h2>지금 순위</h2>
-      <table class="sum"><thead><tr><th>순위</th><th>팀</th><th>G1</th><th>G2</th><th>합계</th></tr></thead><tbody id="sum"></tbody></table>
+      <table class="sum"><thead><tr><th>순위</th><th>팀</th><th>G1 마블</th><th>G2 STORY</th><th>합계</th></tr></thead><tbody id="sum"></tbody></table>
       <h2 style="margin-top:16px">넣은 기록 <span class="muted">(잘못 넣었으면 ✕)</span></h2>
       <div class="log" id="log"></div>
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
         <button class="sbtn" id="csv">⬇ 기록 내려받기(CSV)</button>
         <button class="sbtn danger" id="reset">🗑 모든 점수 지우기</button>
       </div>
+      <details><summary class="muted">🎯 목표 기록 (점수판에 표시)</summary>
+        <div style="display:flex;gap:8px"><label class="muted" style="flex:1">GAME 1 마블<input id="tg2" type="number" min="0" max="100"></label><label class="muted" style="flex:1">GAME 2 STORY<input id="tg1" type="number" min="0" max="100"></label></div>
+        <button class="sbtn" id="tgSave">목표 저장</button></details>
       <details><summary class="muted">온라인 연결 (인터넷 되는 환경에서만 · 구글 Apps Script)</summary>
         <p class="muted">주소를 넣으면 폰 자동 전송 점수를 읽어요. 비우면 이 노트북 저장으로 돌아가요.</p>
         <input id="api" placeholder="https://script.google.com/macros/s/…/exec"><input id="pin" type="password" placeholder="관리 PIN (온라인일 때 입력·초기화용)">
@@ -155,6 +163,11 @@ const hhmm=t=>t?new Date(t).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2
 const lget=()=>{ try{ return JSON.parse(localStorage.getItem(LKEY)||'[]')||[]; }catch(e){ return []; } };
 const lset=a=>localStorage.setItem(LKEY,JSON.stringify(a));
 const toScore=(g,raw)=>Math.round(g===1?raw:raw*2);
+/* 데이터 번호는 그대로(1 = STORY, 2 = 마블 · 구글 시트와 같음), 화면 번호만 바꿈: 마블 = GAME 1, STORY = GAME 2 */
+const DN=g=>g===2?1:2, NM=g=>g===2?'마블':'STORY';
+/* 🎯 목표 기록 (넘으면 🔥) — 입력 창 '목표 기록'에서 바꿀 수 있음 */
+const TGT_DEF={1:90,2:100};
+const tgt=()=>{ try{ return {...TGT_DEF,...JSON.parse(localStorage.getItem('clabBoardTarget')||'{}')}; }catch(e){ return {...TGT_DEF}; } };
 
 /* 로컬 기록 → 서버(Code.gs)와 같은 모양 */
 function localData(){
@@ -172,26 +185,31 @@ function order(data){
 
 /* ---------- 점수판 그리기 ---------- */
 const rowsEl=$('rows');
-TEAMS.forEach(t=>{ const d=document.createElement('div'); d.className='row wait'; d.id='row-'+t; d.innerHTML=`<div class="rank">–</div><div class="team">${t}</div><div class="sc g1c none">–</div><div class="sc g2c none">–</div><div class="tot"><b>0</b><div class="bar"><i class="a" style="width:0"></i><i class="b" style="width:0"></i></div></div>`; rowsEl.appendChild(d); });
+TEAMS.forEach(t=>{ const d=document.createElement('div'); d.className='row wait'; d.id='row-'+t; d.innerHTML=`<div class="rank">–</div><div class="team">${t}</div><div class="sc g2c none">–</div><div class="sc g1c none">–</div><div class="tot"><b>0</b><div class="bar"><i class="b" style="width:0"></i><i class="a" style="width:0"></i><em class="goal"></em></div></div>`; rowsEl.appendChild(d); });
 function render(data){
   latest=data;
   order(data).forEach((t,i)=>{
     const r=$('row-'+t.team), rank=t.rank;
     r.style.top=(i*12.5)+'%';
     r.className='row'+(t.played?'':' wait')+(rank&&rank<=3?' r'+rank:'');
-    const sc=(v,n)=>v===null?'–':`${v}<small>${n>1?n+'판':''}</small>`;
+    const G=tgt(), goal=G[1]+G[2];
+    const sc=(v,n,g)=>v===null?'–':`${v}${v>=G[g]?'<span class="hit" title="목표 달성">🔥</span>':''}<small>${n>1?n+'판':''}</small>`;
     r.children[0].textContent=rank||'–';
-    r.children[2].innerHTML=sc(t.g1,t.n1); r.children[2].classList.toggle('none',t.g1===null);
-    r.children[3].innerHTML=sc(t.g2,t.n2); r.children[3].classList.toggle('none',t.g2===null);
+    r.children[2].innerHTML=sc(t.g2,t.n2,2); r.children[2].classList.toggle('none',t.g2===null);
+    r.children[3].innerHTML=sc(t.g1,t.n1,1); r.children[3].classList.toggle('none',t.g1===null);
     r.querySelector('.tot b').innerHTML=t.played?t.total:'<small>대기</small>';
+    if(t.played&&t.total>=goal) r.classList.add('beat');
+    r.querySelector('.bar .goal').style.left=`calc(${goal/2}% - .17vh)`;
     r.querySelector('.bar .a').style.width=(t.g1||0)/2+'%';
     r.querySelector('.bar .b').style.width=(t.g2||0)/2+'%';
     if(!first&&last[t.team]!==undefined&&last[t.team]!==t.total){ r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
     last[t.team]=t.total;
   });
+  { const G=tgt(); $('goalline').textContent=`🎯 도전 목표 · GAME 1 마블 ${G[2]}점 · GAME 2 STORY ${G[1]}점 · 합계 ${G[1]+G[2]}점 — 달성하면 🔥`;
+    $('th1').textContent=`GAME 1 · 마블  🎯${G[2]}`; $('th2').textContent=`GAME 2 · STORY  🎯${G[1]}`; $('th3').textContent=`합계 / 200  🎯${G[1]+G[2]}`; }
   const rec=data.recent||[], key=x=>[x.t,x.team,x.game,x.score].join('|');
   $('feed').innerHTML=rec.length?rec.map(x=>{ const nw=!first&&!seen.has(key(x));
-    return `<p class="${nw?'new':''}"><span><span class="tag g${x.game}">G${x.game}</span><b>${esc(x.team)}팀</b> ${esc(x.score)}점</span><span class="t">${hhmm(x.t)}</span></p>`; }).join(''):'<p class="t">아직 기록이 없어요</p>';
+    return `<p class="${nw?'new':''}"><span><span class="tag g${x.game}">G${DN(+x.game)}</span><b>${esc(x.team)}팀</b> ${NM(+x.game)} ${esc(x.score)}점</span><span class="t">${hhmm(x.t)}</span></p>`; }).join(''):'<p class="t">아직 기록이 없어요</p>';
   rec.forEach(x=>seen.add(key(x)));
   first=false;
   renderCon();
@@ -222,7 +240,7 @@ function prev(){
   const ok=cur.team&&g&&v!==''&&Number.isFinite(n)&&n>=0&&n<=max;
   $('add').disabled=!ok;
   $('prev').innerHTML=!cur.team?'팀을 골라 주세요':!g?'게임을 골라 주세요':v===''?'점수를 넣어 주세요':!ok?`<span style="color:#b42318">0~${max} 사이로 넣어 주세요</span>`:
-    `<b>${cur.team}팀 · GAME ${g}</b> · ${g===2?`${n}억 → <b>${toScore(2,n)}점</b>`:`<b>${toScore(1,n)}점</b>`}`;
+    `<b>${cur.team}팀 · GAME ${DN(g)} ${NM(g)}</b> · ${g===2?`${n}억 → <b>${toScore(2,n)}점</b>`:`<b>${toScore(1,n)}점</b>`}`;
   return ok;
 }
 const $$=s=>[...document.querySelectorAll(s)];
@@ -236,18 +254,18 @@ async function add(){
   if(API){ const u=new URL(API); Object.entries({action:'manual',pin:$('pin').value||localStorage.getItem('clabBoardPin')||'',team,game:g,raw,id:'m-'+Date.now()}).forEach(([k,v])=>u.searchParams.set(k,v));
     try{ const r=await (await fetch(u,{cache:'no-store'})).json(); if(!r.ok) return say(r.err==='pin'?'PIN이 맞지 않아요 (온라인 연결에서 PIN 입력)':'넣지 못했어요',false); }catch(e){ return say('연결할 수 없어요',false); }
   } else { const a=lget(); a.push({id:'L'+Date.now(),t:Date.now(),team,game:g,raw,score}); lset(a); }
-  say(`✅ ${team}팀 GAME ${g} · ${score}점 넣었어요`,true);
+  say(`✅ ${team}팀 GAME ${DN(g)} ${NM(g)} · ${score}점 넣었어요`,true);
   $('val').value=''; cur={team:'',game:0}; prev(); poll();
 }
 $('add').onclick=add;
 function renderCon(){
   if(!isInput()||!latest) return;
   $('mode').textContent=API?'온라인(구글 시트)':'이 노트북에 저장'; $('mode').className='badge'+(API?' on':'');
-  $('sum').innerHTML=order(latest).map(t=>`<tr style="${t.played?'':'opacity:.4'}"><td>${t.rank||'–'}</td><td><b>${t.team}팀</b></td><td>${t.g1??'–'}</td><td>${t.g2??'–'}</td><td><b>${t.played?t.total:'–'}</b></td></tr>`).join('');
+  $('sum').innerHTML=order(latest).map(t=>`<tr style="${t.played?'':'opacity:.4'}"><td>${t.rank||'–'}</td><td><b>${t.team}팀</b></td><td>${t.g2??'–'}</td><td>${t.g1??'–'}</td><td><b>${t.played?t.total:'–'}</b></td></tr>`).join('');
   if(API){ $('log').innerHTML='<p class="muted">온라인 모드: 수정·삭제는 구글 시트에서 해요</p>'; return; }
   const a=lget();
-  $('log').innerHTML=a.length?[...a].reverse().map(r=>`<p><span><span class="tag g${r.game}">G${r.game}</span><b>${r.team}팀</b> ${r.score}점${r.game===2?` <span class="muted">(${r.raw}억)</span>`:''} <span class="muted">${hhmm(r.t)}</span></span><button data-del="${r.id}">✕</button></p>`).join(''):'<p class="muted">아직 기록이 없어요</p>';
-  $$('[data-del]').forEach(b=>b.onclick=()=>{ const r=lget().find(x=>x.id===b.dataset.del); if(!r||!confirm(`${r.team}팀 GAME ${r.game} ${r.score}점 기록을 지울까요?`)) return; lset(lget().filter(x=>x.id!==r.id)); poll(); });
+  $('log').innerHTML=a.length?[...a].reverse().map(r=>`<p><span><span class="tag g${r.game}">G${DN(r.game)}</span><b>${r.team}팀</b> ${r.score}점${r.game===2?` <span class="muted">(${r.raw}억)</span>`:''} <span class="muted">${hhmm(r.t)}</span></span><button data-del="${r.id}">✕</button></p>`).join(''):'<p class="muted">아직 기록이 없어요</p>';
+  $$('[data-del]').forEach(b=>b.onclick=()=>{ const r=lget().find(x=>x.id===b.dataset.del); if(!r||!confirm(`${r.team}팀 GAME ${DN(r.game)} ${NM(r.game)} ${r.score}점 기록을 지울까요?`)) return; lset(lget().filter(x=>x.id!==r.id)); poll(); });
 }
 $('reset').onclick=async()=>{
   if(prompt('모든 점수를 지워요. 계속하려면 "초기화" 라고 써 주세요')!=='초기화') return say('취소했어요',false);
@@ -258,9 +276,13 @@ $('reset').onclick=async()=>{
 };
 $('csv').onclick=()=>{
   const rows=API?[]:lget(), d=latest?order(latest):[];
-  const lines=['순위,팀,GAME1,GAME2,합계',...d.map(t=>[t.rank||'',t.team,t.g1??'',t.g2??'',t.played?t.total:''].join(',')),'','시각,팀,게임,점수,원래 값',...rows.map(r=>[new Date(r.t).toLocaleString('ko-KR'),r.team,r.game,r.score,r.raw].map(x=>`"${x}"`).join(','))];
+  const lines=['순위,팀,GAME1 마블,GAME2 STORY,합계',...d.map(t=>[t.rank||'',t.team,t.g2??'',t.g1??'',t.played?t.total:''].join(',')),'','시각,팀,게임,점수,원래 값',...rows.map(r=>[new Date(r.t).toLocaleString('ko-KR'),r.team,r.game,r.score,r.raw].map(x=>`"${x}"`).join(','))];
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'})); a.download='C-Lab_점수_'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.csv'; a.click();
 };
+{ const G=tgt(); $('tg1').value=G[1]; $('tg2').value=G[2]; }
+$('tgSave').onclick=()=>{ const a=+$('tg1').value, b=+$('tg2').value; if(!(a>=0&&a<=100&&b>=0&&b<=100)) return say('목표는 0~100 사이로 넣어 주세요',false);
+  localStorage.setItem('clabBoardTarget',JSON.stringify({1:a,2:b})); say(`🎯 목표 저장: 마블 ${b} · STORY ${a}`,true); poll(); };
+window.addEventListener('storage',e=>{ if(e.key==='clabBoardTarget') poll(); });
 $('api').value=API; $('pin').value=localStorage.getItem('clabBoardPin')||'';
 $('apiSave').onclick=()=>{ API=$('api').value.trim(); localStorage.setItem('clabBoardApi',API); localStorage.setItem('clabBoardPin',$('pin').value); first=true; last={}; say(API?'온라인 연결로 바꿨어요':'이 노트북 저장으로 바꿨어요',true); poll(); };
 
