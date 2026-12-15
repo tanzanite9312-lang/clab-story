@@ -49,6 +49,8 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d2330;color:#fff;padding:12px 18px;border-radius:99px;font-weight:600;opacity:0;transition:.25s;z-index:99;max-width:90vw;text-align:center;pointer-events:none}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .tip{background:#f2f4f7;border-radius:12px;padding:10px 12px;font-size:14px;color:#344054}
+  .term{border-bottom:2px dotted #c2255c;cursor:help;-webkit-tap-highlight-color:transparent}.term[data-open]{background:#ffe3ef;border-radius:3px}
+  .term-pop{position:fixed;z-index:9999;background:#1d1033;color:#fff;border-radius:12px;padding:10px 13px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:14.5px;line-height:1.5;word-break:keep-all;animation:vnFade .15s}.term-pop b{display:block;color:#ffd6e8;margin-bottom:3px}
   details.op{margin-top:16px;display:none}html.opm details.op{display:block}  /* 운영자 메뉴는 주소에 ?op 있을 때만 */
   .chal{font-size:19px;font-weight:800;border:2px solid #f2a93b;background:#fff8ea}.chal.ok{border-color:#e8590c;background:#fff1e6}.chal small{font-size:14px;font-weight:600;color:var(--sub)}
   details.op summary{color:var(--sub);font-size:13.5px;cursor:pointer}
@@ -375,10 +377,10 @@ G.clab = {
   /* 가치 → 투자 단계 */
   STAGE(v){ return v>=1000?["🦄","예비유니콘","기업가치 1,000억 이상"]:v>=600?["🚀","시리즈 C","글로벌 확장 단계"]:v>=200?["📈","시리즈 B","사업을 키우는 단계"]:v>=50?["🌱","시리즈 A","제품이 시장에서 통한 단계"]:["🌰","시드","아직 가능성을 증명하는 단계"]; },
 
-  GLOSS:[["PoC","기술검증. '실제로 써 보니 되는지' 고객과 함께 시험해 보는 것. C-Lab에선 삼성 사업부가 첫 고객이 되어 줘요."],["지분","회사의 소유권 비율. C-Lab은 지원금을 주면서도 지분을 가져가지 않아요."],["시드 → 시리즈 A·B·C","스타트업 투자 단계. 시드(가능성) → A(제품이 통함) → B(키우기) → C(크게 확장). 뒤로 갈수록 기업가치가 커요."],["예비유니콘","기업가치 1,000억 원 이상인 스타트업. (유니콘 = 1조 원 이상)"],["피벗","사업 방향을 바꾸는 것. 실패가 아니라 방향 수정이에요."],["엑시트","창업자·투자자가 회사를 팔거나 상장해 투자금을 회수하는 것."],["데모데이","육성 기간이 끝나고 투자자 앞에서 성과를 발표하는 날."],["C랩 패밀리","C-Lab 졸업 뒤에도 삼성과 투자·협력이 이어지는 네트워크."]],
+  GLOSS:[["PoC (기술검증)", "'실제로 써 보니 되는지' 고객과 함께 시험해 보는 것. C-Lab에선 삼성 사업부가 첫 고객이 되어 줘요.", ["PoC"]], ["C-Lab Outside", "삼성 밖 스타트업을 뽑아 1년 동안 키워 주는 C-Lab 프로그램 (2018~).", ["C-Lab Outside", "Outside"]], ["C-Lab Inside", "삼성 직원의 아이디어로 만드는 사내벤처 프로그램.", ["Inside"]], ["사업부", "삼성 안에서 제품을 만들고 파는 부서 (예: 메모리사업부). C-Lab 기업의 첫 고객이 되기도 해요.", ["메모리사업부", "사업부"]], ["지분", "회사의 소유권 비율. C-Lab은 지원금을 주면서도 지분을 가져가지 않아요.", ["지분"]], ["기업가치", "회사의 몸값. 투자자가 보기에 이 회사가 지금 얼마짜리인지예요.", ["기업가치"]], ["시드 → 시리즈 A·B·C", "스타트업 투자 단계. 시드(가능성) → A(제품이 통함) → B(키우기) → C(크게 확장). 뒤로 갈수록 기업가치가 커요.", ["시리즈 [ABC]", "시드"]], ["예비유니콘", "기업가치 1,000억 원 이상인 스타트업. (유니콘 = 1조 원 이상)", ["예비유니콘"]], ["VC (벤처캐피털)", "스타트업에 돈을 투자하고 그 대가로 지분을 받는 투자 회사.", ["VC"]], ["심사역", "VC에서 어느 회사에 투자할지 살펴보고 정하는 사람.", ["심사역"]], ["전략투자", "대기업이 돈만이 아니라 사업 협력까지 생각하고 하는 투자.", ["전략투자"]], ["후속 투자", "처음 투자 뒤에 이어서 받는 다음 투자.", ["후속 투자"]], ["C랩 패밀리", "C-Lab 졸업 뒤에도 삼성과 투자·협력이 이어지는 네트워크.", ["C랩 패밀리"]], ["데모데이", "육성 기간이 끝나고 투자자 앞에서 성과를 발표하는 날.", ["데모데이"]], ["피벗", "사업 방향을 바꾸는 것. 실패가 아니라 방향 수정이에요.", ["피벗"]], ["엑시트", "창업자·투자자가 회사를 팔거나 상장해 투자금을 돌려받는 것.", ["엑시트"]], ["인수", "다른 회사가 우리 회사를 사는 것.", ["인수"]], ["스톡옵션", "정해진 값에 회사 주식을 살 수 있는 권리. 회사가 크면 직원도 이익을 봐요.", ["스톡옵션"]], ["특허", "내 발명을 남이 함부로 따라 하지 못하게 나라에 등록하는 권리.", ["특허"]], ["인증 · 인허가", "제품을 팔기 전에 나라 기관(예: 식약처)이 안전과 효과를 확인해 주는 절차.", ["인허가", "인증"]], ["베타 고객", "정식 출시 전에 제품을 먼저 써 보고 의견을 주는 고객.", ["베타 고객"]], ["레퍼런스", "'이 회사 제품을 실제로 써 봤다'는 고객 사례. 다음 고객을 설득할 때 힘이 돼요.", ["레퍼런스"]], ["바이어", "물건을 사 가는 (해외) 거래처.", ["바이어"]], ["현지화", "해외 나라의 말·법·문화에 맞게 제품과 판매 방식을 바꾸는 것.", ["현지화"]], ["금리", "돈을 빌릴 때 붙는 이자율. 금리가 오르면 투자자들이 돈을 아껴요.", ["금리"]], ["잔고", "통장에 남은 돈. 스타트업은 잔고가 바닥나기 전에 매출이나 투자를 만들어야 해요.", ["잔고"]], ["포트폴리오", "담당자가 맡아 키우는 회사들 전체.", ["포트폴리오"]], ["액셀러레이터", "스타트업을 뽑아 짧은 기간 집중적으로 키워 주는 곳.", ["액셀러레이터"]], ["R&D", "연구개발. 새 기술을 연구해 제품으로 만드는 일.", ["R&D"]], ["양산", "공장에서 같은 제품을 대량으로 만드는 것.", ["양산"]], ["공정", "반도체 같은 제품을 만드는 생산 단계.", ["공정"]], ["신소재", "새로 개발된, 성능이 더 좋은 재료.", ["신소재"]], ["국산화", "수입하던 부품을 우리나라에서 직접 만드는 것.", ["국산화"]], ["소부장", "소재·부품·장비의 줄임말. 제품의 바탕이 되는 산업이에요.", ["소부장"]], ["딥테크", "오랜 연구가 필요한 깊은 과학·공학 기술.", ["딥테크"]], ["ESG", "환경(E)·사회(S)·지배구조(G). 돈만이 아니라 환경과 사회도 챙기는 경영.", ["ESG"]], ["CES", "매년 1월 미국 라스베이거스에서 열리는 세계 최대 전자·IT 전시회.", ["CES"]], ["VivaTech", "프랑스 파리에서 열리는 유럽 최대 스타트업·기술 전시회.", ["VivaTech"]]],
 
   /* 삼성 담당자 루트: 올해 회사 전략 + 후보 6곳 (가상) */
-  THEMES:[{id:"chip",e:"💾",n:"AI 반도체 경쟁력 강화",fit:["deep","sensor","b2b"],d:"반도체·AI 쪽 기술을 먼저 확보하고 싶어요"},{id:"local",e:"🗺️",n:"지역 균형 · 상생",fit:["b2b","esg","robot"],d:"서울 밖 스타트업과 함께 크는 모습을 보여 주고 싶어요"},{id:"life",e:"💚",n:"헬스케어 · ESG 신사업",fit:["health","esg","consumer"],d:"사람과 환경을 위한 새 사업을 찾고 있어요"}],
+  THEMES:[{id:"chip",e:"💾",n:"AI 반도체 경쟁력 강화",fit:["deep","sensor","b2b"],d:"반도체·AI 쪽 기술을 먼저 확보하고 싶어요"},{id:"local",e:"🗺️",n:"지역 균형 · 상생",fit:["b2b","esg","robot"],d:"지역 스타트업과 함께 크는 모습을 보여 주고 싶어요"},{id:"life",e:"💚",n:"헬스케어 · ESG 신사업",fit:["health","esg","consumer"],d:"사람과 환경을 위한 새 사업을 찾고 있어요"}],
   CANDS:[
     {n:"몰큘라이트",t:"deep",line:"AI로 반도체 공정용 신소재를 찾아요",need:"poc",s:[3,1,2],risk:"아직 연구실 단계"},
     {n:"센스스킨",t:"sensor",line:"사람 피부처럼 느끼는 촉각 센서 부품",need:"money",s:[3,2,1],risk:"양산 설비에 돈이 많이 들어요"},
@@ -440,6 +442,29 @@ G.clab = {
     const pct = p => Math.round(Math.max(.1,Math.min(.95,p))*100);
     const roll = p => Math.random() < Math.max(.1,Math.min(.95,p));
     const won = v => v>=10000 ? (v/10000).toFixed(1)+"조" : Math.round(v).toLocaleString()+"억";
+
+    /* 조사: 받침 있으면 a, 없으면 b (괄호 안은 읽지 않음). ro = 으로/로 */
+    const lastCh = w => String(w).replace(/<[^>]+>/g,"").replace(/\s*\([^)]*\)/g,"").trim().slice(-1);
+    const jo = (w,a,b) => { const c=lastCh(w), k=c.charCodeAt(0)-0xac00; if(k>=0&&k<11172) return w+(k%28?a:b); return w+(/[lmnr136780LMNR]$/.test(c)?a:b); };
+    const ro = w => { const c=lastCh(w), k=c.charCodeAt(0)-0xac00; if(k>=0&&k<11172) return w+((k%28&&k%28!==8)?"으로":"로"); return w+(/[136780MN]$/.test(c)?"으로":"로"); };
+    /* 핵심 용어: 글 속 첫 번째만 밑줄 → 누르면 뜻 */
+    const TERM_RE=new RegExp("("+self.GLOSS.flatMap((g,i)=>g[2].map(p=>[p,i])).sort((a,b)=>b[0].length-a[0].length).map(x=>x[0]).join("|")+")","g");
+    const termIdx=w=>self.GLOSS.findIndex(g=>g[2].some(p=>new RegExp("^"+p+"$").test(w)));
+    const terms = html => { const used=new Set(); let inA=0; return String(html).split(/(<[^>]+>)/).map(seg=>{ if(seg.startsWith("<")) return seg;
+      return seg.replace(TERM_RE,w=>{ const i=termIdx(w); if(i<0||used.has(i)) return w; used.add(i); return `<span class="term" data-g="${i}">${w}</span>`; }); }).join(""); };
+    const closeTip = () => { const o=document.querySelector(".term-pop"); if(o){ o.remove(); return true; } return false; };
+    if(!el.dataset.termOn){ el.dataset.termOn="1";
+      el.addEventListener("click", e=>{
+        const t=e.target.closest(".term[data-g]");
+        if(t){ e.stopPropagation(); e.preventDefault(); const was=closeTip()&&t.dataset.open; $$(".term[data-open]",el).forEach(x=>delete x.dataset.open); if(was) return;
+          const g=self.GLOSS[+t.dataset.g], r=t.getBoundingClientRect(), d=document.createElement("div");
+          d.className="term-pop"; d.innerHTML=`<b>📖 ${g[0]}</b><span>${g[1]}</span>`; document.body.appendChild(d);
+          const w=Math.min(300,innerWidth-24); d.style.width=w+"px"; d.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+"px";
+          const below=r.bottom+8; d.style.top=(below+d.offsetHeight>innerHeight-8? r.top-8-d.offsetHeight : below)+"px"; t.dataset.open="1"; return; }
+        if(document.querySelector(".term-pop")){ closeTip(); $$(".term[data-open]",el).forEach(x=>delete x.dataset.open); if(e.target.closest(".vn-stage,.vn-box")){ e.stopPropagation(); e.preventDefault(); } }
+      }, true);
+      addEventListener("scroll", closeTip, {passive:true});
+    }
 
     /* ---------- 캐릭터 그리기 (SVG) ---------- */
     const chara = (id, mood) => {
@@ -505,9 +530,9 @@ G.clab = {
     const typeText = (txt, done) => {
       const box=$("#vtx",el); if(!box) return; let i=0; clearInterval(typing);
       const plain=txt.replace(/<[^>]+>/g,"");
-      if(plain.length<2){ box.innerHTML=txt; return done&&done(); }
-      typing=setInterval(()=>{ i+=2; if(i>=plain.length){ clearInterval(typing); typing=null; box.innerHTML=txt; done&&done(); return; } box.textContent=plain.slice(0,i); },22);
-      return ()=>{ if(typing){ clearInterval(typing); typing=null; box.innerHTML=txt; done&&done(); return true; } return false; };
+      if(plain.length<2){ box.innerHTML=terms(txt); return done&&done(); }
+      typing=setInterval(()=>{ i+=2; if(i>=plain.length){ clearInterval(typing); typing=null; box.innerHTML=terms(txt); done&&done(); return; } box.textContent=plain.slice(0,i); },22);
+      return ()=>{ if(typing){ clearInterval(typing); typing=null; box.innerHTML=terms(txt); done&&done(); return true; } return false; };
     };
     /* 대사 여러 줄: 탭하면 다음 줄 */
     const talk = (lines, done) => {
@@ -526,7 +551,7 @@ G.clab = {
     /* 선택지 */
     const ask = (L, opts) => {
       frame(L); $("#vnx",el).style.visibility="hidden";
-      $("#vun",el).innerHTML=`${L.help?`<details class="vn-help"><summary>❓ 어떻게 고르면 돼요?</summary><p>${L.help}</p></details>`:""}<div class="vn-choices">${opts.map((o,i)=>`<button class="vn-ch" data-i="${i}" ${o.dis?"disabled":""} ${o.fav?'data-f="1"':""}><b>${o.label}</b>${o.sub?`<small>${o.sub}</small>`:""}</button>`).join("")}</div>`;
+      $("#vun",el).innerHTML=`${L.help?`<details class="vn-help"><summary>❓ 어떻게 고르면 돼요?</summary><p>${terms(L.help)}</p></details>`:""}<div class="vn-choices">${opts.map((o,i)=>`<button class="vn-ch" data-i="${i}" ${o.dis?"disabled":""} ${o.fav?'data-f="1"':""}><b>${o.label}</b>${o.sub?`<small>${o.sub}</small>`:""}</button>`).join("")}</div>`;
       typeText(L.t);
       let done=false;
       $$(".vn-ch",el).forEach(b=>b.onclick=()=>{ if(done||b.disabled) return; done=true; opts[+b.dataset.i].go(); });
@@ -535,7 +560,7 @@ G.clab = {
     const panel = (L, html, bind, dl, onEnd) => {
       frame({...L,small:true}); $("#vnx",el).style.visibility="hidden";
       $("#vun",el).innerHTML=`${dl?timerHTML():""}<div class="vn-panel">${html}</div>`;
-      if(L.t===lastPT) $("#vtx",el).innerHTML=L.t; else typeText(L.t);
+      if(L.t===lastPT) $("#vtx",el).innerHTML=terms(L.t); else typeText(L.t);
       lastPT=L.t; bind(); if(dl) runTimer(dl,onEnd);
     };
     /* 40초 선택: mk = 시장 상황 카드 HTML, auto = 시간 초과 때 고를 번호 */
@@ -545,13 +570,13 @@ G.clab = {
       let auto=opts.findIndex(o=>o.sure&&!o.dis); if(auto<0) auto=opts.findIndex(o=>!o.dis);
       runTimer(until(SEC), ()=>{ const bt=$$(".vn-ch",el)[auto]; toast("⏱ 시간 초과! 가장 안전한 선택으로 진행했어요"); if(bt) bt.click(); });
     };
-    const mkCard = (txt, extra) => `<div class="vn-mk"><b>📰 지금 시장은</b><p>${txt}</p>${extra?`<small>${extra}</small>`:""}</div>`;
+    const mkCard = (txt, extra) => `<div class="vn-mk"><b>📰 지금 시장은</b><p>${terms(txt)}</p>${extra?`<small>${extra}</small>`:""}</div>`;
     const chapter = (no, title, sub, bg, next) => {
       el.innerHTML=`<div class="vn"><div class="vn-chapter" style="background:linear-gradient(rgba(20,10,40,.55),rgba(20,10,40,.55)),${self.BG[bg][0]}"><div class="vn-chno">${no}</div><div class="vn-chti">${title}</div><div class="vn-chsub">${sub}</div><div class="muted" style="color:#fff;opacity:.8;margin-top:18px">화면을 누르세요 ▶</div></div></div>`;
       const go=()=>{ clearTimeout(tm); next(); }; const tm=setTimeout(go,2200);
       $(".vn-chapter",el).onclick=go;
     };
-    const gloss = () => { const sh=sheet(`<h3>📖 용어 풀이</h3>${self.GLOSS.map(g=>`<p style="margin:8px 0"><b>${g[0]}</b><br><span class="muted" style="font-size:14px">${g[1]}</span></p>`).join("")}<button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
+    const gloss = () => { const sh=sheet(`<h3>📖 용어 풀이</h3><p class="muted" style="margin:0 0 6px;font-size:13.5px">대화 속 <span class="term">점선 밑줄</span> 단어를 눌러도 뜻이 나와요.</p>${self.GLOSS.map(g=>`<p style="margin:8px 0"><b>${g[0]}</b><br><span class="muted" style="font-size:14px">${g[1]}</span></p>`).join("")}<button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
     const teamChips = () => `<p class="muted" style="margin:0 0 6px">어느 팀이세요? (랭킹에 표시 · 선택)</p><div style="display:flex;flex-wrap:wrap;gap:6px">${self.TEAMS.map(t=>`<button class="pill" data-t="${t}" style="font-size:15px;padding:7px 12px;cursor:pointer;${team===t?"background:var(--c);color:#fff;border-color:var(--c)":""}">${t}팀</button>`).join("")}<button class="pill" data-t="" style="font-size:14px;padding:7px 11px;cursor:pointer;${team===""?"background:var(--c);color:#fff;border-color:var(--c)":""}">개인</button></div>`;
     const bindTeam = () => $$("[data-t]",el).forEach(b=>b.onclick=()=>{ team=b.dataset.t; $$("[data-t]",el).forEach(x=>{ const on=x.dataset.t===team; x.style.background=on?"var(--c)":""; x.style.color=on?"#fff":""; x.style.borderColor=on?"var(--c)":""; }); });
     const rankCard = (which, me) => {
@@ -578,7 +603,7 @@ G.clab = {
             ${king("삼성 담당자",s1,s1?`${s1.team?s1.team+"팀":"개인"} <small>포트폴리오 ${s1?won(s1.v):""}</small>`:"")}</div></div></div>
         <div class="card" style="margin-top:12px"><h3>🧭 이렇게 해요 <span class="muted" style="font-weight:500;font-size:13px">약 4분</span></h3>
           <p style="margin:0">입장 고르기 → <b>📰 시장 상황</b>을 읽고 선택(각 <b>40초</b>) → <b>100점 평가</b></p>
-          <p class="muted" style="margin:4px 0 0">대화는 화면을 눌러 넘겨요.</p></div>
+          <p class="muted" style="margin:4px 0 0">대화는 화면을 눌러 넘겨요. <span class="term">점선 밑줄</span> 단어를 누르면 뜻이 나와요.</p></div>
         ${opPanel("clab.","팀이 상의해서 한 사람이 화면을 눌러요. 랭킹·1등 기록은 이 기기에만 쌓여요. 하루 시작 전에만 초기화하세요.")}`;
       $("#new",el).onclick=pickRole; $("#gl",el).onclick=gloss;
       $("#rk",el).onclick=()=>{ const sh=sheet(`${rankCard("both")||'<p class="muted">아직 기록이 없어요. 첫 번째 주인공이 되어 주세요!</p>'}<button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
@@ -615,6 +640,7 @@ G.clab = {
            <p class="how-res">${ex.res}</p></div>
          <ol class="how-steps"><li><b>📰 시장 상황</b>에 정답 힌트가 있어요</li>
            <li><b>⏱ 40초</b>가 지나면 가장 안전한 선택으로 넘어가요</li>
+           <li>모르는 말은 <span class="term">점선 밑줄</span>을 눌러 뜻 보기</li>
            <li><b>🏅 100점</b> = ${pts}</li></ol>${btns("다음 →")}`,
         ()=>{ $("#hn",el).onclick=two; $("#hs",el).onclick=next; });
       const two = () => panel({bg,who,mood:"serious",t:F?"왜 40초냐고요? 스타트업에겐 시간이 곧 돈이거든요.":"왜 40초일까요? 우리의 속도가 스타트업에겐 생존이거든요."},
@@ -748,13 +774,13 @@ G.clab = {
         const T=all[t];
         const isLocked = o => o.lock&&!o.lock();
         const mks=(T.mk||[]).filter(m=>!isLocked(T.o[m.f])), mk=mks.length?shuffle(mks)[0]:null;
-        const top=[...self.ST].sort((a2,b2)=>S[b2[0]]-S[a2[0]]).slice(0,2).map(x=>`${x[1]} ${x[2]} ${S[x[0]]}`).join(" · ");
+        const top=[...self.ST].sort((a2,b2)=>S[b2[0]]-S[a2[0]]).slice(0,2).map(x=>`${x[1]} ${x[2]}`).join(" · ");
         chapter(T.no,T.title,T.ch,T.bg,()=>{
           H(T.ch);
           talk(T.pre.map(x=>({bg:T.bg,...x})), ()=>{
             const list=T.o.map((o,i)=>{ const locked=isLocked(o), fav=!!mk&&mk.f===i, st=o.k?self.ST.find(x=>x[0]===o.k):null;
               const p=o.sure?1:clamp(o.b+.2+.08*S[o.k]+(fav?.3:0),.2,.95);
-              return {sure:!!o.sure,dis:locked,fav,label:`${o.e} ${o.l}`,sub:locked?`🔒 ${o.why}`:o.sure?"✅ 위험 없는 선택 · 크게 오르진 않아요":`${st[1]} ${st[2]}로 승부 · 우리 회사 ${S[o.k]}`,
+              return {sure:!!o.sure,dis:locked,fav,label:`${o.e} ${o.l}`,sub:locked?`🔒 ${o.why}`:o.sure?"✅ 위험 없는 선택 · 크게 오르진 않아요":`${st[1]} ${ro(st[2])} 승부`,
                 go:()=>{ clearInterval(TM); const ok=o.sure?true:roll(p), before=v; v=v*(ok?(o.okV||1.4):(o.noV||.8))*(ok&&fav?1.15:1);
                   if(fav) mkHit++;
                   if(ok&&o.fx) for(const k in o.fx) S[k]+=o.fx[k];
@@ -782,7 +808,7 @@ G.clab = {
         const list=[...store.get("clab.v3C",[]),rec]; store.set("clab.v3C",list);
         const rank=[...list].sort((x,y)=>y.sc-x.sc||y.v-x.v).findIndex(r=>r.id===id)+1;
         hud=null;
-        talk([{bg:"night",who:"harin",mood:v>=200?"joy":"smile",big:st[0],t:`대표님… 3년 동안 정말 고마웠어요. <b>${esc(name)}</b>는 지금 <b>${won(v)}</b> 회사가 됐어요!`},
+        talk([{bg:"night",who:"harin",mood:v>=200?"joy":"smile",big:st[0],t:`대표님… 3년 동안 정말 고마웠어요. <b>${jo(esc(name),"</b>은","</b>는").replace(/<\/b>(은|는)$/,"</b>$1")} 지금 <b>${won(v)}</b> 회사가 됐어요!`},
               {bg:"samsung",who:"seoyeon",mood:"smile",t:`참고로, ${type.n} 분야엔 실제 C-Lab 기업 <b>${esc(type.reps[0][0])}</b>도 있어요. ${esc(type.reps[0][2])}.`}],()=>{
           el.innerHTML = `<div class="vn"><div class="vn-ending" style="background:${self.BG[v>=200?"title":"night"][0]}">
               <div class="vn-eno">ENDING ${E[0]}</div><div class="vn-eti">${E[1]}</div><div class="vn-esub">${E[2]}</div>
@@ -803,8 +829,8 @@ G.clab = {
               ${type.reps.map(r=>`<p style="margin:6px 0"><b>${esc(r[0])}</b> · ${esc(r[1])}<br><span style="color:var(--c);font-weight:600">→ ${esc(r[2])}</span></p>`).join("")}
               <p class="muted" style="margin:8px 0 0">실제 C-Lab: 누적 1,000곳 · 8기 30곳 중 15곳이 삼성 사업부와 PoC ('26.11)</p></div>
             ${sendLine}${rankCard("c",id)}
-            <div class="row"><button class="big ghost" id="menu">🏠 타이틀로</button><button class="big" id="again">▶ 다음 팀</button></div>`;
-          $("#menu",el).onclick=menu; $("#again",el).onclick=()=>{ team=""; menu(); };
+            <button class="big ghost" id="menu">🏠 타이틀로</button>`;
+          $("#menu",el).onclick=()=>{ team=""; menu(); };
           sendScore("창업가",sc,id);
         });
       };
@@ -853,7 +879,7 @@ G.clab = {
       const s2 = () => {
         if(!DL2) DL2=until(SEC);
         const pocN=Object.values(sup).filter(x=>x==="poc").length;
-        panel({bg:"samsung",who:"seoyeon",mood:"smile",t:"회사마다 지원 하나씩! 사업부 PoC는 사업부 여력상 <b>2곳까지</b>예요."},
+        panel({bg:"samsung",who:"seoyeon",mood:"smile",t:"회사마다 지원 하나씩! 사업부 PoC는 여력상 <b>2곳까지</b>예요."},
           `<button class="vn-skip" id="auto" style="width:100%;margin-bottom:8px">💡 필요한 것 그대로 주기 (한 번에)</button>
            ${co.map((c,j)=>{ const ty=T(c.t), need=self.SUPS.find(s=>s[0]===c.need);
             return `<div class="card" style="padding:12px"><b>${ty.e} ${esc(c.n)}</b> ${c.fit?`<span class="pill b">⭐</span>`:""}
@@ -885,18 +911,18 @@ G.clab = {
       const build = Tn => {
         if(Tn.kind==="req"){ const R=shuffle(Math.random()<.7?REQ.filter(r=>r.good.some(g=>theme.fit.includes(g))):REQ)[0];
           return {...Tn,mk:mkCard(`사업부 요청: ${R.t}`,"회사 분야를 보고 골라 보세요"),
-            o:co.filter(c=>c.alive).map(c=>{ const g=R.good.includes(c.t), p=clamp((g?.8:.35)+(c.poc?.1:0),.1,.95); return {e:T(c.t).e,fav:g,l:`${c.n} 연결`,sub:`${T(c.t).n}${c.poc?" · PoC 지원 중":""}`,run:()=>{ if(g) mkHit++; const ok=grow(c,p,2,.9); if(ok){ poc++; c.poc=true; } return [ok, ok?`${c.n}이(가) 사업부 문제를 풀었어요! 사업부 성과 +1`:`${c.n}의 기술이 이번 요청엔 잘 맞지 않았어요`, g]; }}; })
+            o:co.filter(c=>c.alive).map(c=>{ const g=R.good.includes(c.t), p=clamp((g?.8:.35)+(c.poc?.1:0),.1,.95); return {e:T(c.t).e,fav:g,l:`${c.n} 연결`,sub:`${T(c.t).n}${c.poc?" · PoC 지원 중":""}`,run:()=>{ if(g) mkHit++; const ok=grow(c,p,2,.9); if(ok){ poc++; c.poc=true; } return [ok, ok?`${jo(c.n,"이","가")} 사업부 문제를 풀었어요! 사업부 성과 +1`:`${c.n}의 기술은 이번 요청과 잘 맞지 않았어요`, g]; }}; })
               .concat([{e:"🙅",fav:!co.some(c=>c.alive&&R.good.includes(c.t)),l:"이번엔 연결하지 않기",sure:true,sub:"✅ 위험 없음 · 성과도 없음",run:()=>{ const fav=!co.some(c=>c.alive&&R.good.includes(c.t)); if(fav) mkHit++; return [true,fav?"맞는 회사가 없을 땐 무리하지 않는 게 정답이에요. 사업부 성과는 없어요.":"무리하지 않았어요. 사업부 성과는 없어요.",fav]; }}])}; }
         if(Tn.kind==="follow"){ const key=Math.floor(Math.random()*3), alive=co.filter(c=>c.alive), mx=Math.max(...alive.map(c=>c.s[key]));
-          return {...Tn,mk:mkCard(`요즘 투자자들은 <b>${KEYN[key]}</b>이(가) 좋은 회사를 찾아요.`,"회사 별점(기술·시장·팀)을 확인해 보세요"),
-            o:alive.map(c=>{ const fav=c.s[key]===mx, p=clamp(c.q+.15+(c.match?.15:0)+(fav?.25:0),.1,.95); return {e:T(c.t).e,fav,l:`${c.n} (지금 ${won(c.v)})`,sub:`기술 ${stars(c.s[0])} · 시장 ${stars(c.s[1])} · 팀 ${stars(c.s[2])}${c.match?" · 💡":""}`,run:()=>{ if(fav) mkHit++; const ok=grow(c,p,2.4,.85); return [ok, ok?`${c.n}이(가) 후속 투자로 한 단계 올라섰어요!`:`${c.n}은(는) 투자 후에도 성장이 더뎠어요`, fav]; }}; })}; }
+          return {...Tn,mk:mkCard(`요즘 투자자들은 <b>${KEYN[key]}</b>이 좋은 회사를 찾아요.`,"회사 별점(기술·시장·팀)을 확인해 보세요"),
+            o:alive.map(c=>{ const fav=c.s[key]===mx, p=clamp(c.q+.15+(c.match?.15:0)+(fav?.25:0),.1,.95); return {e:T(c.t).e,fav,l:`${c.n} (지금 ${won(c.v)})`,sub:`기술 ${stars(c.s[0])} · 시장 ${stars(c.s[1])} · 팀 ${stars(c.s[2])}${c.match?" · 💡":""}`,run:()=>{ if(fav) mkHit++; const ok=grow(c,p,2.4,.85); return [ok, ok?`${jo(c.n,"이","가")} 후속 투자로 한 단계 올라섰어요!`:`${jo(c.n,"은","는")} 투자 후에도 성장이 더뎠어요`, fav]; }}; })}; }
         if(Tn.kind==="crisis"){ const c=co.filter(x=>x.alive).sort((x,y)=>x.v-y.v)[0];
           const M=shuffle([{t:"VC들이 <b>다시 투자를 시작</b>했대요.",f:1},{t:"투자 시장이 <b>꽁꽁 얼었어요.</b> 외부 돈은 당분간 없어요.",f:0},{t:"이 회사의 <b>핵심 인력이 이미 떠났대요.</b>",f:2}])[0];
           return {...Tn,pre:[{who:"seoyeon",mood:"worry",t:`담당자님… ${T(c.t).e} <b>${esc(c.n)}</b>의 잔고가 바닥났대요.`}],
             ask:{who:"seoyeon",mood:"worry",t:"어떻게 할까요?",help:"시장 상황(📰)을 보면 어느 쪽이 맞는지 보여요. 정리는 위험 없는 선택이에요."},mk:mkCard(M.t),
-            o:[{e:"💰",fav:M.f===0,l:"추가 지원하기 (다른 회사 몫 조금 줄임)",sub:"우리 돈으로 살려요",run:()=>{ const fav=M.f===0; if(fav) mkHit++; co.filter(x=>x!==c&&x.alive).forEach(x=>x.v=Math.round(x.v*.95)); const ok=grow(c,clamp(c.q+.2+(fav?.3:0),.1,.95),1.6,.7); if(ok) win++; return [ok, ok?`${c.n}이(가) 다시 일어섰어요! 상생 +1`:"지원했지만 회복이 더뎌요",fav]; }},
+            o:[{e:"💰",fav:M.f===0,l:"추가 지원하기 (다른 회사 몫 조금 줄임)",sub:"우리 돈으로 살려요",run:()=>{ const fav=M.f===0; if(fav) mkHit++; co.filter(x=>x!==c&&x.alive).forEach(x=>x.v=Math.round(x.v*.95)); const ok=grow(c,clamp(c.q+.2+(fav?.3:0),.1,.95),1.6,.7); if(ok) win++; return [ok, ok?`${jo(c.n,"이","가")} 다시 일어섰어요! 상생 +1`:"지원했지만 회복이 더뎌요",fav]; }},
                {e:"🤝",fav:M.f===1,l:"외부 VC에 연결해 주기",sub:"시장 분위기를 타요",run:()=>{ const fav=M.f===1; if(fav) mkHit++; const ok=grow(c,clamp(c.q+.05+(fav?.35:0),.1,.95),1.5,.6); return [ok, ok?"외부 투자 유치 성공!":"투자자들이 망설였어요",fav]; }},
-               {e:"✂️",fav:M.f===2,l:"정리하고 다른 회사에 집중",sure:true,sub:"✅ 위험 없음",run:()=>{ const fav=M.f===2; if(fav) mkHit++; c.alive=false; c.v=0; co.filter(x=>x.alive).forEach(x=>x.v=Math.round(x.v*(fav?1.25:1.1))); return [true,`${c.n}은(는) 문을 닫았어요. 남은 회사에 힘을 실었어요.`,fav]; }}]}; }
+               {e:"✂️",fav:M.f===2,l:"정리하고 다른 회사에 집중",sure:true,sub:"✅ 위험 없음",run:()=>{ const fav=M.f===2; if(fav) mkHit++; c.alive=false; c.v=0; co.filter(x=>x.alive).forEach(x=>x.v=Math.round(x.v*(fav?1.25:1.1))); return [true,`${jo(c.n,"은","는")} 문을 닫았어요. 남은 회사에 힘을 실었어요.`,fav]; }}]}; }
         const M=shuffle([{t:"<b>CES에서 우리 분야가 화제</b>래요. 해외 바이어 문의가 와요.",f:0},{t:"정부가 <b>지역 균형 정책</b>을 크게 늘렸대요.",f:1},{t:"사업부가 <b>외부 협력 예산</b>을 늘렸대요.",f:2}])[0];
         return {...Tn,mk:mkCard(M.t),o:[
           {e:"🌏",fav:M.f===0,l:"CES·VivaTech로 해외 무대",sub:"CES 지원을 받은 회사에 유리",run:()=>{ const fav=M.f===0; if(fav) mkHit++; let n=0; co.filter(c=>c.alive).forEach(c=>{ if(grow(c,clamp(.4+(c.sup==="ces"?.25:0)+(fav?.3:0),.1,.95),1.8,.95)) n++; }); return [n>0, n?`${n}곳이 해외 계약을 따냈어요!`:"해외 반응이 아직 약했어요",fav]; }},
@@ -930,7 +956,7 @@ G.clab = {
         const best=[...co].sort((a,b)=>b.v-a.v)[0];
         hud=null;
         talk([{bg:"night",who:"seoyeon",mood:sc>=60?"joy":"smile",t:`3년 동안 수고 많았어요, 담당자님. 사업부 성과 <b>${poc}</b>, 상생 <b>${win}</b>!`},
-              {bg:"samsung",who:"seoyeon",mood:"smile",t:`${T(best.t).n} 분야 실제 C-Lab 기업으로는 <b>${esc(T(best.t).reps[0][0])}</b>가 있어요. 8기 30곳 중 15곳이 사업부와 PoC 중이에요.`}],()=>{
+              {bg:"samsung",who:"seoyeon",mood:"smile",t:`${T(best.t).n} 분야 실제 C-Lab 기업으로는 <b>${esc(T(best.t).reps[0][0])}</b>${jo(T(best.t).reps[0][0],"이","가").slice(-1)} 있어요. 8기 30곳 중 15곳이 사업부와 PoC 중이에요.`}],()=>{
           el.innerHTML = `<div class="vn"><div class="vn-ending" style="background:${self.BG.samsung[0]}">
               <div class="vn-eno">ENDING ${E[0]}</div><div class="vn-eti">${E[1]}</div><div class="vn-esub">${E[2]}</div>
               <div class="vn-grade" style="background:${gr[1]}">${gr[0]}<small>${sc}점</small></div>
@@ -944,8 +970,8 @@ G.clab = {
               <p class="muted" style="font-size:12.5px;margin:8px 0 0">S 85+ · A 70+ · B 55+ · C 40+ · D · 교육용 계산</p></div>
             <div class="card"><h3>📊 우리가 키운 회사</h3>${co.map(c=>{ const s=self.STAGE(c.v); return `<p style="margin:6px 0;${c.alive?"":"opacity:.5"}">${T(c.t).e} <b>${esc(c.n)}</b> · ${c.alive?`${s[0]} ${s[1]} (${won(c.v)})`:"폐업"}<br><small class="muted">지원: ${self.SUPS.find(x=>x[0]===c.sup)[2]}${c.match?" 💡 딱 필요한 지원":""}${c.poc?" · PoC":""}</small></p>`; }).join("")}</div>
             ${sendLine}${rankCard("s",id)}
-            <div class="row"><button class="big ghost" id="menu">🏠 타이틀로</button><button class="big" id="again">▶ 다음 팀</button></div>`;
-          $("#menu",el).onclick=menu; $("#again",el).onclick=()=>{ team=""; menu(); };
+            <button class="big ghost" id="menu">🏠 타이틀로</button>`;
+          $("#menu",el).onclick=()=>{ team=""; menu(); };
           sendScore("삼성",sc,id);
         });
       };
