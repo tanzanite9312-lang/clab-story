@@ -439,7 +439,7 @@ G.clab = {
         else { store.set("clab.scoreQ",[...store.get("clab.scoreQ",[]),d]); say(`⚠️ 점수판 전송 실패 (인터넷 확인) · 다음 판에 다시 보내요.<br><b>운영자에게 이 화면을 보여 주세요: ${team}팀 GAME 2 · ${sc}점</b>`); }
       });
     };
-    const GOAL=90, chal=sc=>sc>=GOAL?`<div class="card center chal ok">🎯 챌린지 <b>성공!</b> 🔥<br><small>목표 ${GOAL}점 달성 · ${sc}점</small></div>`:`<div class="card center chal">🎯 챌린지 목표 ${GOAL}점 · <b>${GOAL-sc}점 모자라요</b><br><small>다시 도전해도 점수판엔 최고점만 남아요</small></div>`;
+    const GOAL=91, chal=sc=>sc>=GOAL?`<div class="card center chal ok">🎯 챌린지 <b>성공!</b> 🔥<br><small>목표 ${GOAL}점 달성 · ${sc}점</small></div>`:`<div class="card center chal">🎯 챌린지 목표 ${GOAL}점 · <b>${GOAL-sc}점 모자라요</b><br><small>다시 도전해도 점수판엔 최고점만 남아요</small></div>`;
     const sendLine = `<p class="muted center" id="sendst" style="font-size:13.5px;margin:2px 0 12px"></p>`;
     const typeOf = id => self.TYPES.find(t=>t.id===id);
     const pct = p => Math.round(Math.max(.1,Math.min(.95,p))*100);
