@@ -163,7 +163,10 @@
   .lg-rank.me{background:#fff7fa;border-radius:8px;padding:7px 6px}
 
   /* C-Lab STORY (비주얼노벨) */
-  body{word-break:keep-all;overflow-wrap:anywhere}  /* 가독성: 한국어는 단어 단위로 줄바꿈 */
+  body{word-break:keep-all;overflow-wrap:anywhere}
+  .vn-text{white-space:pre-line}  /* 타자 중(\n)과 끝(<br>)의 줄바꿈 같게 */
+  p,li,small,.vn-text,.vn-mk p,.how-why small,.vn-help p{text-wrap:pretty}  /* 마지막 줄에 한 단어만 남지 않게 */
+  h1,h2,h3,.vn-chti,.vn-eti,.vn-esub,.vn-ch b,.vn-ch small,button,.pill{text-wrap:balance}  /* 가독성: 한국어는 단어 단위로 줄바꿈 */
   .vn{position:relative;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.18);margin-bottom:12px}
   .vn-hud{display:flex;gap:6px;align-items:center;background:rgba(17,17,30,.92);color:#fff;padding:8px 10px;font-size:13px}
   .vn-hud span{background:rgba(255,255,255,.12);border-radius:99px;padding:4px 10px}
@@ -527,12 +530,15 @@ G.clab = {
       if(hud) $("#hudgl",el).onclick=gloss;
     };
     let typing=null;
+    /* 대사: 문장(. ! ?) 끝마다 줄바꿈 — 글자 사이(태그 밖)만 */
+    const brk = html => String(html).split(/(<[^>]+>)/).map(seg=>seg.startsWith("<")?seg:seg.replace(/([.!?]+)\s+(?=[^\s<])/g,"$1<br>")).join("");
+    const plainOf = html => { const d=document.createElement("div"); d.innerHTML=String(html).replace(/<br\s*\/?>/gi,"\n"); return d.textContent; };
     const typeText = (txt, done) => {
       const box=$("#vtx",el); if(!box) return; let i=0; clearInterval(typing);
-      const plain=txt.replace(/<[^>]+>/g,"");
-      if(plain.length<2){ box.innerHTML=terms(txt); return done&&done(); }
-      typing=setInterval(()=>{ i+=2; if(i>=plain.length){ clearInterval(typing); typing=null; box.innerHTML=terms(txt); done&&done(); return; } box.textContent=plain.slice(0,i); },22);
-      return ()=>{ if(typing){ clearInterval(typing); typing=null; box.innerHTML=terms(txt); done&&done(); return true; } return false; };
+      txt=brk(txt); const plain=plainOf(txt), fin=()=>{ box.innerHTML=terms(txt); };
+      if(plain.length<2){ fin(); return done&&done(); }
+      typing=setInterval(()=>{ i+=2; if(i>=plain.length){ clearInterval(typing); typing=null; fin(); done&&done(); return; } box.textContent=plain.slice(0,i); },22);
+      return ()=>{ if(typing){ clearInterval(typing); typing=null; fin(); done&&done(); return true; } return false; };
     };
     /* 대사 여러 줄: 탭하면 다음 줄 */
     const talk = (lines, done) => {
@@ -560,7 +566,7 @@ G.clab = {
     const panel = (L, html, bind, dl, onEnd) => {
       frame({...L,small:true}); $("#vnx",el).style.visibility="hidden";
       $("#vun",el).innerHTML=`${dl?timerHTML():""}<div class="vn-panel">${html}</div>`;
-      if(L.t===lastPT) $("#vtx",el).innerHTML=terms(L.t); else typeText(L.t);
+      if(L.t===lastPT) $("#vtx",el).innerHTML=terms(brk(L.t)); else typeText(L.t);
       lastPT=L.t; bind(); if(dl) runTimer(dl,onEnd);
     };
     /* 40초 선택: mk = 시장 상황 카드 HTML, auto = 시간 초과 때 고를 번호 */
@@ -787,7 +793,7 @@ G.clab = {
                   if(ok&&o.flag==="clab") clab=true; if(ok&&o.flag==="poc") poc=true;
                   log.push({when:T.ch,l:o.l,ok,fav,exit:!!o.exit}); H(T.ch);
                   const fx=ok&&o.fx?` · ${Object.keys(o.fx).map(k=>self.ST.find(x=>x[0]===k)[2]+" +"+o.fx[k]).join(", ")}`:"";
-                  const read=mk?(fav?"📈 시장이 원하던 선택이었어요! (가치 보너스 ×1.15)":`💡 이번 시장의 힌트는 '${esc(T.o[mk.f].l)}' 쪽이었어요.`):"";
+                  const read=mk?(fav?"📈 시장이 원하던 선택이었어요! (가치 보너스 ×1.15)":`💡 이번 시장의 힌트는 ${/^"/.test(T.o[mk.f].l)?esc(T.o[mk.f].l):"'"+esc(T.o[mk.f].l)+"'"} 쪽이었어요.`):"";
                   const res=[{bg:T.bg,who:T.ask.who==="park"&&ok?"park":"harin",mood:ok?"joy":"worry",big:ok?"🎉":"💦",t:`${ok?"성공!":"아쉬워요…"} ${o.ok&&ok?o.ok:o.no||""}<br><small>${read}<br>기업가치 ${won(before)} → <b>${won(v)}</b>${fx}</small>`}]
                     .concat(ok&&T.okAfter?T.okAfter.map(x=>({bg:T.bg,...x})):[]).concat(!ok&&T.noAfter?T.noAfter.map(x=>({bg:T.bg,...x})):[]);
                   talk(res, ()=>{ if(o.exit) t=all.length; else t++; turn(); }); } }; });
