@@ -58,7 +58,7 @@ aside{display:flex;flex-direction:column;gap:1.6vh;min-height:0}
 .tag{display:inline-block;font-size:1.4vh;font-weight:800;padding:.2vh .6vw;border-radius:99px;margin-right:.4vw;vertical-align:middle;color:#fff}
 .tag.g1{background:var(--g1)}.tag.g2{background:var(--g2)}
 .rule{font-size:1.5vh;color:var(--muted);line-height:1.5}
-.tools{position:fixed;right:1vw;top:.6vh;display:flex;gap:.6vw;opacity:.25;transition:opacity .2s}
+.tools{display:none}html.opm .tools{display:flex}.tools{position:fixed;right:1vw;top:.6vh;gap:.6vw;opacity:.25;transition:opacity .2s}
 .tools:hover{opacity:1}
 .tools button{background:#14254a;color:#fff;border:0;border-radius:1vh;font-size:1.8vh;padding:.8vh 1vw;cursor:pointer}
 /* ---------- 입력 창 (운영자 노트북) ---------- */
@@ -291,7 +291,8 @@ const here=location.href.split('#')[0];
 $('openBoard').onclick=()=>window.open(here,'clabBoard','width=1280,height=720');
 $('openIn').onclick=()=>window.open(here+'#input','clabInput','width=1100,height=760');
 const fsT=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
-$('fs').onclick=fsT; document.addEventListener('keydown',e=>{ if(!isInput()&&(e.key==='f'||e.key==='F')) fsT(); });
+if(/[?&]op\b/.test(location.search)) document.documentElement.classList.add('opm');
+$('fs').onclick=fsT; document.addEventListener('keydown',e=>{ if(isInput()) return; if(e.key==='f'||e.key==='F') fsT(); if(e.key==='i'||e.key==='I') $('openIn').click(); });
 applyView(); prev(); poll();
 </script>
 </body></html>

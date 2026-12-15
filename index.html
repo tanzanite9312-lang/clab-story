@@ -49,7 +49,8 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1d2330;color:#fff;padding:12px 18px;border-radius:99px;font-weight:600;opacity:0;transition:.25s;z-index:99;max-width:90vw;text-align:center;pointer-events:none}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   .tip{background:#f2f4f7;border-radius:12px;padding:10px 12px;font-size:14px;color:#344054}
-  details.op{margin-top:16px}
+  details.op{margin-top:16px;display:none}html.opm details.op{display:block}  /* 운영자 메뉴는 주소에 ?op 있을 때만 */
+  .chal{font-size:19px;font-weight:800;border:2px solid #f2a93b;background:#fff8ea}.chal.ok{border-color:#e8590c;background:#fff1e6}.chal small{font-size:14px;font-weight:600;color:var(--sub)}
   details.op summary{color:var(--sub);font-size:13.5px;cursor:pointer}
   .reset{border:1px solid #fda29b;color:#b42318;background:#fff;border-radius:10px;padding:8px 12px;font-size:13.5px;margin-top:8px}
   .wall{display:flex;flex-wrap:wrap;gap:8px}
@@ -333,6 +334,7 @@ function miniQuiz(el, title, items, done){
 }
 
 /* 운영자 초기화 (두 번 눌러야 지워짐) */
+if(/[?&]op\b/.test(location.search)) document.documentElement.classList.add("opm");
 function opPanel(prefix, tip){
   return `<details class="op"><summary>운영자 메뉴</summary>
     <div class="tip" style="margin-top:8px">${tip}</div>
@@ -432,6 +434,7 @@ G.clab = {
         else { store.set("clab.scoreQ",[...store.get("clab.scoreQ",[]),d]); say(`⚠️ 점수판 전송 실패 (인터넷 확인) · 다음 판에 다시 보내요.<br><b>운영자에게 이 화면을 보여 주세요: ${team}팀 GAME 2 · ${sc}점</b>`); }
       });
     };
+    const GOAL=90, chal=sc=>sc>=GOAL?`<div class="card center chal ok">🎯 챌린지 <b>성공!</b> 🔥<br><small>목표 ${GOAL}점 달성 · ${sc}점</small></div>`:`<div class="card center chal">🎯 챌린지 목표 ${GOAL}점 · <b>${GOAL-sc}점 모자라요</b><br><small>다시 도전해도 점수판엔 최고점만 남아요</small></div>`;
     const sendLine = `<p class="muted center" id="sendst" style="font-size:13.5px;margin:2px 0 12px"></p>`;
     const typeOf = id => self.TYPES.find(t=>t.id===id);
     const pct = p => Math.round(Math.max(.1,Math.min(.95,p))*100);
@@ -792,6 +795,7 @@ G.clab = {
               <div class="row"><div><p class="muted" style="margin:0">기업가치</p><div class="huge" style="font-size:30px;color:var(--c)">${won(v)}</div></div><div><p class="muted" style="margin:0">투자 단계</p><div class="huge" style="font-size:19px;white-space:nowrap">${st[0]} ${exit?"엑시트":st[1]}</div></div><div><p class="muted" style="margin:0">오늘</p><div class="huge" style="font-size:30px">${rank}위</div></div></div>
               ${perfect?`<p class="tip">🏅 5번 모두 성공! 보너스 ×1.3</p>`:""}
               <p class="muted" style="font-size:12.5px;margin:6px 0 0">시드 ~50억 · 시리즈 A 50억~ · B 200억~ · C 600억~ · 예비유니콘 1,000억~ (교육용 기준)</p></div>
+            ${chal(sc)}
             <div class="card"><h3>🏅 종합 평가 <span class="pill" style="background:${gr[1]};color:#fff;border:0">${gr[0]} · ${sc}/100</span></h3>
               ${scoreRows([["📈 성장",sGrow,40,`기업가치 ${won(v)} × 산업 보정 ×${ind[0]} (${ind[1]})`],["✅ 실행력",sExec,25,`선택 ${n}번 중 ${okN}번 성공`],["📰 시장 읽기",sRead,20,`시장이 원하던 선택 ${mkHit} / ${n}번`],["🤝 상생",sCo,15,`C-Lab 선발 ${clab?7:0} + 삼성 PoC ${poc?8:0}`]])}
               <p class="muted" style="font-size:12.5px;margin:8px 0 0">S 85+ · A 70+ · B 55+ · C 40+ · D · 교육용 계산</p></div>
@@ -935,6 +939,7 @@ G.clab = {
             <div class="card center pop" style="border:2px solid #1f4fd8">
               <div class="row"><div><p class="muted" style="margin:0">포트폴리오</p><div class="huge" style="font-size:26px">${won(total)}</div></div><div><p class="muted" style="margin:0">사업부 성과</p><div class="huge" style="font-size:26px">${poc}</div></div><div><p class="muted" style="margin:0">상생</p><div class="huge" style="font-size:26px">${win}</div></div></div>
               <p style="margin:10px 0 0;font-size:20px"><b>${gr[0]} · ${sc}점 · 오늘 ${rank}위</b></p></div>
+            ${chal(sc)}
             <div class="card"><h3>🏅 담당자 종합 평가 <span class="pill" style="background:${gr[1]};color:#fff;border:0">${gr[0]} · ${sc}/100</span></h3>
               ${scoreRows([["📈 포트폴리오 성장",sGrow,35,`처음 60억 → ${won(total)} (240억이면 만점)`],["🏭 사업부 기여",sPoc,25,`성공한 PoC·공동개발 ${poc}건×10 + PoC 이어가는 회사 ${pocA}곳×3`],["🤝 상생·생존",sCo,20,`살아남은 회사 ${alive}곳×4 + (지역 회사 ${local} + 상생 활동 ${win})×2`],["🎯 전략·시장 읽기",sFit,20,`전략 적합 ${fitN}곳 · 딱 필요한 지원 ${matchN}곳 · 시장이 원한 선택 ${mkHit}/${n}번`]],"#1f4fd8")}
               <p class="muted" style="font-size:12.5px;margin:8px 0 0">S 85+ · A 70+ · B 55+ · C 40+ · D · 교육용 계산</p></div>
