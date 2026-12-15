@@ -519,8 +519,7 @@ G.clab = {
         const fin=typeText(L.t,()=>{ const n=$("#vnx",el); if(n) n.style.visibility="visible"; });
         const adv=()=>{ if(fin&&fin()) return; k++; show(); };
         $(".vn-stage",el).onclick=adv; $(".vn-box",el).onclick=adv;
-        $("#vun",el).innerHTML=`<div class="vn-ctl"><span class="muted">화면을 누르면 다음 ▶</span><button class="vn-skip" id="skp">⏩ 대화 넘기기</button></div>`;
-        $("#skp",el).onclick=e=>{ e.stopPropagation(); clearInterval(typing); typing=null; k=lines.length; done(); };
+        $("#vun",el).innerHTML=`<div class="vn-ctl"><span class="muted">화면을 누르면 다음 ▶</span></div>`;
       };
       show();
     };
@@ -579,7 +578,7 @@ G.clab = {
             ${king("삼성 담당자",s1,s1?`${s1.team?s1.team+"팀":"개인"} <small>포트폴리오 ${s1?won(s1.v):""}</small>`:"")}</div></div></div>
         <div class="card" style="margin-top:12px"><h3>🧭 이렇게 해요 <span class="muted" style="font-weight:500;font-size:13px">약 4분</span></h3>
           <p style="margin:0">입장 고르기 → <b>📰 시장 상황</b>을 읽고 선택(각 <b>40초</b>) → <b>100점 평가</b></p>
-          <p class="muted" style="margin:4px 0 0">대화는 화면을 누르거나 ⏩로 넘겨요.</p></div>
+          <p class="muted" style="margin:4px 0 0">대화는 화면을 눌러 넘겨요.</p></div>
         ${opPanel("clab.","팀이 상의해서 한 사람이 화면을 눌러요. 랭킹·1등 기록은 이 기기에만 쌓여요. 하루 시작 전에만 초기화하세요.")}`;
       $("#new",el).onclick=pickRole; $("#gl",el).onclick=gloss;
       $("#rk",el).onclick=()=>{ const sh=sheet(`${rankCard("both")||'<p class="muted">아직 기록이 없어요. 첫 번째 주인공이 되어 주세요!</p>'}<button class="big" id="x">닫기</button>`); $("#x",sh).onclick=closeSheet; };
